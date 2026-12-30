@@ -1,0 +1,2026 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YU-GI-OH! MONSTRO DE DUELO — TESTE DE ESCALA 24/28/32</title>
+<style>
+:root{color-scheme:dark;--gold:#f1d78c;--panel:#172331;--line:#536879;--muted:#b8c5ca}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 12%,#33485a,#111b28 65%,#090f17);color:#f4eddc;font-family:system-ui,Segoe UI,Arial,sans-serif;padding:18px}
+.app{width:min(100%,1320px);margin:auto}
+header{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:12px}
+h1{font-size:clamp(18px,3vw,28px);color:var(--gold);margin:0;text-shadow:2px 2px #372619;letter-spacing:.4px}
+.sub,.ver{font-size:12px;color:var(--muted);margin-top:4px}.ver{text-align:right;white-space:nowrap}
+.frame{position:relative;background:#0a111a;border:5px solid #77858b;border-radius:12px;padding:8px;box-shadow:0 16px 46px #0009,inset 0 0 0 2px #273a48}
+.stage{position:relative;width:100%;background:#080c12;overflow:hidden;border:2px solid #05080c;min-height:280px;display:grid;place-items:center}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;max-height:84vh;object-fit:contain}
+.loading{position:absolute;z-index:10;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#080c12;color:#f3e3b4;font-size:14px;line-height:1.5;pointer-events:none}
+.loading.hidden{display:none}
+ .intro-overlay{position:absolute;z-index:15;inset:0;display:grid;place-items:center;background:#050912;overflow:hidden;pointer-events:auto}
+.intro-overlay.hidden{display:none}
+.intro-canvas{display:block;width:100%;height:100%;object-fit:contain;background:#050912;image-rendering:pixelated;image-rendering:crisp-edges}
+.intro-ui{position:absolute;left:10px;right:10px;bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.intro-ui button{pointer-events:auto;border:1px solid #bd9a55;background:rgba(7,13,23,.90);color:#ffe8a9;font:700 11px monospace;letter-spacing:.04em;padding:6px 9px;border-radius:2px;box-shadow:2px 2px 0 #000}
+.intro-ui button:hover{background:#36485e}
+.intro-caption{display:none!important;position:absolute;top:8px;left:10px;color:#f1d78c;font:700 9px monospace;letter-spacing:.12em;text-shadow:1px 1px #000;pointer-events:none}
+.rom-intro-card{position:absolute;z-index:16;top:34px;left:50%;transform:translateX(-50%);width:min(760px,94%);max-height:calc(100% - 86px);overflow:auto;padding:18px;background:rgba(9,15,27,.96);border:2px solid #b99351;box-shadow:0 0 0 3px #05080d,0 12px 34px #000b;color:#f3e3b4;text-align:center}
+.rom-intro-title{font:800 clamp(16px,2.2vw,24px)/1.25 monospace;letter-spacing:.08em;color:#ffe3a0;text-shadow:2px 2px #000}
+.rom-intro-copy{max-width:620px;margin:10px auto 14px;font:14px/1.5 Arial,sans-serif;color:#e5e8ee}
+.rom-intro-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}
+.rom-intro-actions button,.rom-file-label{border:1px solid #bd9a55;background:#18263a;color:#ffe8a9;font:700 12px monospace;padding:10px 13px;cursor:pointer;border-radius:2px;box-shadow:2px 2px 0 #000}
+.rom-intro-actions button:hover,.rom-file-label:hover{background:#304761}
+.rom-file-label input{display:none}
+.rom-intro-status{margin:10px auto;color:#c8d2e0;font:12px/1.45 monospace}
+.rom-intro-frame{display:none;width:min(640px,100%);height: min(480px,48vh);min-height:230px;margin:12px auto 6px;background:#000;border:2px solid #8b6a37;overflow:hidden}
+.rom-intro-frame iframe{display:block;width:100%;height:100%;border:0;background:#000}
+.rom-intro-source{display:inline-block;margin-top:6px;color:#d7bd82;font:12px monospace}
+.rom-intro-hint{pointer-events:none;color:#e3d5ae;font:11px monospace;text-shadow:1px 1px #000}
+.frame:fullscreen .rom-intro-card{top:48px;max-height:calc(100% - 110px);padding:22px}
+.frame:fullscreen .rom-intro-frame{height:min(60vh,700px);width:min(900px,100%)}
+@media(max-width:600px){.rom-intro-card{top:30px;padding:12px}.rom-intro-copy{font-size:12px}.rom-intro-frame{height:36vh;min-height:180px}.rom-intro-hint{display:none}}
+
+@keyframes pressBlink{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.frame:fullscreen .intro-ui{left:18px;right:18px;bottom:16px}
+.frame:fullscreen .intro-ui button{font-size:14px;padding:9px 13px}
+.frame:fullscreen .intro-caption{top:16px;left:18px;font-size:12px}
+.location-ui{position:absolute;z-index:3;top:12px;left:12px;max-width:calc(100% - 24px);padding:7px 13px;border:1px solid rgba(241,215,140,.9);border-radius:6px;background:rgba(13,23,35,.88);color:#ffe8a9;font:800 clamp(12px,1.2vw,17px)/1.25 Arial,system-ui,sans-serif;letter-spacing:.045em;text-shadow:1px 1px #000;box-shadow:0 2px 9px #0008;pointer-events:none;white-space:nowrap}
+
+.dialog-ui{display:none;position:relative;z-index:5;left:auto;right:auto;bottom:auto;width:100%;max-height:24vh;margin:8px auto 0;overflow:auto;padding:clamp(9px,1.25vw,18px) clamp(12px,1.7vw,24px);background:rgba(13,23,35,.97);border:2px solid #dfc58b;border-radius:7px;box-shadow:0 5px 22px #000b;color:#fff3d8;font-family:Arial,system-ui,sans-serif;pointer-events:none}
+.dialog-ui.visible{display:block}
+.dialog-ui .dialog-title{margin:0 0 5px;color:#f2d98f;font-size:clamp(13px,1.18vw,18px);font-weight:800;letter-spacing:.04em;text-shadow:1px 1px #392918}
+.dialog-ui .dialog-body{font-size:clamp(15px,1.55vw,23px);line-height:1.38;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 1px #000}
+.dialog-ui .dialog-hint{margin-top:6px;text-align:right;color:#d4dce0;font-size:clamp(11px,1vw,14px)}
+.prompt-ui{display:none;position:absolute;z-index:4;top:54px;left:12px;right:auto;max-width:calc(100% - 24px);padding:7px 12px;border:1px solid #a88d53;border-radius:6px;background:rgba(13,23,35,.94);color:#ffe8a9;font:bold clamp(12px,1.15vw,17px) Arial,system-ui,sans-serif;text-shadow:1px 1px #000;box-shadow:0 2px 9px #0008;pointer-events:none}
+.prompt-ui.visible{display:block}
+.frame:fullscreen{width:100vw;height:100vh;margin:0;padding:10px;border:0;border-radius:0;display:grid;place-items:center;background:#080d14}
+.frame:fullscreen .stage{width:100%;height:100%;min-height:0;border:0;display:grid;place-items:center}
+.frame:fullscreen canvas{width:min(96vw,1500px);height:auto;max-width:100%;max-height:96vh}
+.frame:fullscreen .location-ui{top:20px;left:20px;padding:10px 17px;font-size:20px}
+.frame:fullscreen .prompt-ui{top:78px;left:20px;right:auto;padding:10px 16px;font-size:18px}
+.frame:fullscreen .dialog-ui{position:relative;left:auto;right:auto;bottom:auto;width:min(96vw,calc(80vh * 1.5),1440px);max-height:15vh;margin:8px auto 0;padding:12px 22px}
+.frame:fullscreen .dialog-ui .dialog-title{font-size:20px}
+.frame:fullscreen .dialog-ui .dialog-body{font-size:clamp(20px,2vw,30px)}
+.frame:fullscreen .dialog-ui .dialog-hint{font-size:16px}
+.frame:fullscreen .intro-overlay{padding:clamp(30px,6vw,90px)}
+.frame:fullscreen .intro-title{font-size:clamp(44px,6vw,88px)}
+.frame:fullscreen .intro-body{font-size:clamp(20px,2vw,30px)}
+body.large-game .app{width:min(100%,1600px)}
+body.large-game canvas{max-height:90vh}
+
+.info{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;margin-top:12px}
+.controls{font-size:13px;line-height:1.8;color:#e1e8e6}.controls b{color:var(--gold)}
+.status{font-size:12px;line-height:1.7;color:#b8c5ca;text-align:right}.ok{color:#a7e2ad}.warn{color:#ffd28a}.bad{color:#ff9a9a}
+.panel{margin-top:13px;background:#111c28;border:1px solid #435666;border-radius:9px;padding:12px}
+.panel h2{font-size:14px;margin:0 0 9px;color:var(--gold)}
+.layers{display:flex;flex-wrap:wrap;gap:8px}.layer{display:flex;align-items:center;gap:6px;background:#1c2b39;border:1px solid #465c6d;border-radius:7px;padding:7px 9px;font-size:12px;color:#e3e8e8}.layer input{accent-color:#e2bd67}
+button{font:inherit;cursor:pointer;border:1px solid #657d8b;border-radius:7px;background:#263b4c;color:#fff0ca;padding:8px 11px}button:hover{background:#375369}button:active{transform:translateY(1px)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.mobile{display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center;margin:13px auto 0}.mobile button{padding:0;font-size:18px;touch-action:none}.mobile .up{grid-column:2}.mobile .left{grid-column:1;grid-row:2}.mobile .down{grid-column:2;grid-row:2}.mobile .right{grid-column:3;grid-row:2}.mobile .act{grid-column:3;grid-row:1/3;font-size:13px}
+.note{font-size:11px;line-height:1.6;color:#aebdc5;margin-top:12px}
+@media(max-width:680px){body{padding:8px}header{align-items:start}.info{grid-template-columns:1fr}.status{text-align:left}.mobile{display:grid}.stage{min-height:220px}}
+
+/* Abertura cinematográfica em resolução nativa de GBA */
+.intro-overlay{position:absolute;z-index:15;inset:0;display:grid;place-items:center;background:#03060d;overflow:hidden;pointer-events:auto;padding:0}
+.intro-overlay.hidden{display:none}
+.intro-canvas{display:block;width:100%;height:100%;object-fit:contain;background:#03060d;image-rendering:pixelated;image-rendering:crisp-edges}
+.intro-title-image{display:none;position:absolute;z-index:5;inset:0;width:100%;height:100%;object-fit:contain;background:#03060d;pointer-events:none}
+.intro-title-image.visible{display:block}
+.intro-start-prompt{display:none;position:absolute;z-index:20;left:50%;bottom:clamp(30px,7%,56px);transform:translateX(-50%);padding:7px 14px;border:1px solid #c98a1e;border-radius:3px;background:rgba(5,10,22,.82);color:#ffe7a0;font:800 clamp(11px,1.5vw,17px)/1.2 monospace;letter-spacing:.08em;text-shadow:1px 2px #000;white-space:nowrap;box-shadow:0 2px 8px #0009;animation:introPromptBlink 1s steps(2,end) infinite;pointer-events:none}
+.intro-start-prompt.visible{display:block}
+@keyframes introPromptBlink{50%{opacity:.42}}
+.intro-main-menu{display:none;position:absolute;z-index:25;left:50%;bottom:clamp(52px,11%,90px);transform:translateX(-50%);width:min(330px,82%);padding:12px;gap:8px;flex-direction:column;background:rgba(5,12,25,.94);border:2px solid #c99b42;box-shadow:0 0 0 3px #05080d,0 8px 24px #000c}
+.intro-main-menu.visible{display:flex}
+.name-entry-overlay{display:none;position:absolute;z-index:40;inset:0;overflow:hidden;background:#152536 url("https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/381de46d1cf35534e82439ef48b704296178c993/op%C3%A7%C3%A3o%20de%20nome.jpeg") center center/100% 100% no-repeat;image-rendering:pixelated;touch-action:manipulation}
+.name-entry-overlay.visible{display:block}
+.stage.name-entry-active .game-audio-controls{display:none}
+.name-entry-display{position:absolute;z-index:4;left:62.6%;top:1.7%;width:25.4%;height:8.2%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 2px;background:#1b3048;color:#fff0bf;font:800 clamp(11px,1.8vw,20px)/1 monospace;letter-spacing:.08em;text-shadow:1px 1px #000;border:0;white-space:pre}
+.name-entry-display .name-caret{display:inline-block;width:.55em;margin-left:1px;color:#ffe08a;animation:nameCaretBlink .85s steps(2,end) infinite}
+@keyframes nameCaretBlink{50%{opacity:0}}
+.name-entry-key-grid{position:absolute;left:52.9%;top:15.0%;width:40.3%;height:67.0%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:.25%;row-gap:1.2%}
+.name-entry-hit,.name-entry-key{position:absolute;display:block;margin:0;padding:0;border:1px solid transparent;border-radius:2px;background:transparent;color:transparent;box-shadow:none;min-width:0;min-height:0;touch-action:manipulation;cursor:pointer}
+.name-entry-key{position:static;width:100%;height:100%;font-size:0}
+.name-entry-key:hover,.name-entry-key:focus-visible,.name-entry-hit:hover,.name-entry-hit:focus-visible{outline:1px solid rgba(255,232,150,.9);background:rgba(255,220,115,.20);box-shadow:0 0 5px rgba(255,220,115,.5)}
+.name-entry-key.is-selected,.name-entry-hit.is-selected{outline:2px solid #ffe08a!important;background:rgba(255,218,104,.34)!important;box-shadow:0 0 0 2px rgba(20,28,39,.92),0 0 9px rgba(255,221,120,.95)!important;z-index:5}
+
+.name-entry-home{left:94.3%;top:14.2%;width:5.0%;height:10.0%}
+.name-entry-end{left:94.3%;top:87.0%;width:5.0%;height:10.0%}
+.name-entry-left{left:52.5%;top:84.7%;width:10.0%;height:10.0%}
+.name-entry-right{left:62.8%;top:84.7%;width:7.4%;height:10.0%}
+.name-entry-delete{left:70.3%;top:84.7%;width:9.5%;height:10.0%}
+.name-entry-ok{left:80.0%;top:84.7%;width:13.6%;height:10.0%}
+.name-entry-feedback{position:absolute;left:3.2%;top:68.5%;width:44%;min-height:8%;display:flex;align-items:center;justify-content:center;padding:2px 5px;color:#ffe3a0;font:700 clamp(7px,1vw,12px)/1.2 monospace;text-align:center;text-shadow:1px 1px #000;pointer-events:none}
+.frame:fullscreen .name-entry-display{font-size:clamp(16px,1.8vw,25px)}
+.frame:fullscreen .name-entry-feedback{font-size:14px}
+@media(max-width:600px){.name-entry-display{font-size:clamp(10px,3.0vw,15px)}.name-entry-feedback{font-size:clamp(7px,1.9vw,10px)}}
+
+/* v6.1 — menu do celular inspirado no layout de GX Tag Force, usando a arte fornecida. */
+.phone-menu-overlay{display:none;position:absolute;z-index:60;inset:0;align-items:center;justify-content:center;padding:10px;background:rgba(1,6,15,.76);backdrop-filter:blur(2px)}
+.phone-menu-overlay.visible{display:flex}
+.phone-menu-screen{position:relative;width:min(94%,628px,calc((100vh - 28px)*1.495));max-height:94%;aspect-ratio:628/420;overflow:hidden;filter:drop-shadow(0 12px 28px rgba(0,0,0,.85));container-type:inline-size}
+.phone-menu-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.phone-menu-rows{position:absolute;inset:0}
+.phone-menu-row{position:absolute;left:16.9%;width:66.3%;height:9.8%;min-height:0;margin:0;padding:0;border:2px solid transparent;border-radius:5px;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation}
+.phone-menu-row:nth-child(1){top:13.45%}
+.phone-menu-row:nth-child(2){top:25.15%}
+.phone-menu-row:nth-child(3){top:36.1%}
+.phone-menu-row:nth-child(4){top:47.1%}
+.phone-menu-row:nth-child(5){top:58.2%}
+.phone-menu-row:nth-child(6){top:69.2%}
+.phone-menu-row:hover,.phone-menu-row:focus-visible{outline:none;border-color:rgba(255,231,151,.8);background:rgba(255,231,151,.12)}
+.phone-menu-row.selected{border:3px solid #ffe28b;background:rgba(80,198,237,.20);box-shadow:inset 0 0 0 2px rgba(8,40,70,.7),0 0 10px rgba(250,218,121,.85);outline:none}
+.phone-menu-description{position:absolute;left:12.7%;top:82.15%;width:74.8%;height:16%;display:flex;align-items:center;justify-content:flex-start;padding:2% 3%;overflow:hidden;border:2px solid #b98c43;border-radius:6px;background:linear-gradient(180deg,#eaf5f6,#cfe1eb);box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 2px 6px #0008;color:#142b42;font:700 clamp(11px,2.3cqi,17px)/1.18 Arial,system-ui,sans-serif;text-shadow:0 1px rgba(255,255,255,.55);pointer-events:none}
+.phone-menu-detail[hidden]{display:none!important}
+.phone-menu-detail{position:absolute;z-index:5;left:9.5%;top:10.5%;width:81%;height:70%;padding:4% 5%;border:4px solid #d5b36b;border-radius:8px;background:linear-gradient(145deg,#153d5c,#071a31 78%);box-shadow:0 0 0 3px #0a101b,0 10px 26px #000d;color:#edf7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.phone-menu-detail-title{color:#ffe5a2;font:900 clamp(15px,3.4cqi,24px)/1.2 monospace;letter-spacing:.09em;text-shadow:2px 2px #000;margin-bottom:5%}
+.phone-menu-detail-body{width:100%;color:#eff8ff;font:700 clamp(12px,2.55cqi,18px)/1.5 Arial,system-ui,sans-serif;text-shadow:1px 1px #000;white-space:pre-line;overflow-wrap:anywhere}
+.phone-menu-detail-hint{margin-top:auto;padding-top:3%;color:#f9d98d;font:700 clamp(9px,1.8cqi,13px) monospace}
+.phone-menu-detail-back{display:none;min-height:0;padding:6px 16px;margin-top:8px;background:#244c69;border:1px solid #e6c779;border-radius:3px;color:#fff1be;font:800 11px monospace}
+.phone-menu-help{position:absolute;left:10%;right:10%;bottom:1%;text-align:center;color:#f6df9d;font:700 clamp(7px,1.45cqi,10px) monospace;text-shadow:1px 1px #06101b;pointer-events:none}
+.phone-calendar-view[hidden]{display:none!important}
+.phone-calendar-view{position:absolute;z-index:12;inset:0;display:block;overflow:hidden;background:#102d45}
+.phone-calendar-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.phone-calendar-month{position:absolute;z-index:2;right:7.5%;top:2%;max-width:48%;color:#f7fbff;font:900 clamp(9px,2.35cqi,15px)/1 monospace;text-align:right;text-transform:uppercase;text-shadow:1px 2px #16304b;pointer-events:none}
+.phone-calendar-grid{position:absolute;z-index:3;left:7.4%;top:25.35%;width:85.8%;height:53.5%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));column-gap:1.05%;row-gap:1.3%}
+.phone-calendar-day{min-width:0;min-height:0;margin:0;padding:0;border:2px solid #507b9c;border-radius:2px;background:linear-gradient(180deg,rgba(211,232,243,.97),rgba(167,201,222,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 1px #183a57;color:#29445b;font:900 clamp(8px,2.85cqi,18px)/1 Arial,system-ui,sans-serif;text-shadow:0 1px rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.phone-calendar-day.sunday{background:linear-gradient(180deg,rgba(255,220,233,.98),rgba(230,170,195,.98));border-color:#b66c91;color:#7c3155}
+.phone-calendar-day.today{outline:2px solid #80c93e;outline-offset:-3px;box-shadow:inset 0 0 0 2px #e9ffd0,0 0 7px rgba(103,210,53,.8);color:#2f701c}
+.phone-calendar-day.selected{border:3px solid #ffe58e;background:linear-gradient(180deg,#e8f8ff,#9ed3f1);box-shadow:inset 0 0 0 2px #2d658e,0 0 7px #ffe28b;color:#173954}
+.phone-calendar-day.today.selected{background:linear-gradient(180deg,#dbffc6,#98db78);border-color:#ffed9b;color:#245d17}
+.phone-calendar-day.empty{visibility:hidden;pointer-events:none}
+.phone-calendar-event{position:absolute;z-index:4;left:7.7%;top:80.3%;width:84.6%;height:14.1%;display:flex;flex-direction:column;justify-content:center;gap:3%;padding:1.1% 2%;overflow:hidden;border:1px solid #6c9db5;border-radius:2px;background:linear-gradient(180deg,rgba(235,249,251,.97),rgba(208,234,241,.97));box-shadow:inset 0 1px 0 #fff,0 1px 3px #16334e55;color:#203e57;font:700 clamp(7px,2.1cqi,14px)/1.15 Arial,system-ui,sans-serif}
+.phone-calendar-event-date{font-weight:900;color:#173b5c}
+.phone-calendar-event-note{font-weight:700;color:#31566f}
+.phone-calendar-help{position:absolute;z-index:5;left:7%;right:7%;bottom:.5%;text-align:center;color:#e8f5ff;font:800 clamp(6px,1.2cqi,9px)/1 monospace;text-shadow:1px 1px #102b43;pointer-events:none}
+.phone-calendar-view .phone-calendar-month{letter-spacing:.035em}
+@media(max-width:600px){.phone-calendar-grid{top:25.7%;height:52.8%;row-gap:1.3%}.phone-calendar-day{border-width:1px}.phone-calendar-day.selected{border-width:2px}.phone-calendar-event{top:80%;height:14.3%;padding:1% 2%}}
+
+.frame:fullscreen .phone-menu-overlay{padding:20px}
+.frame:fullscreen .phone-menu-screen{width:min(94%,820px,calc((100vh - 36px)*1.495));}
+@media(max-width:600px){.phone-menu-overlay{padding:4px}.phone-menu-screen{width:min(98%,628px,calc((100vh - 16px)*1.495))}.phone-menu-row{border-width:1px}.phone-menu-row.selected{border-width:2px}.phone-menu-description{font-size:clamp(9px,2.3cqi,14px);padding:1.6% 2.6%}.phone-menu-detail{border-width:2px}.phone-menu-detail-back{display:block}.phone-menu-detail-hint{display:none}}
+
+
+.intro-main-menu button{position:relative;width:100%;min-height:42px;border:1px solid #d5b45c;border-radius:3px;background:linear-gradient(180deg,#1b4565,#10283f);color:#fff0bd;font:800 clamp(14px,1.6vw,18px) monospace;letter-spacing:.09em;text-shadow:1px 2px #000;cursor:pointer}
+.intro-main-menu button.menu-selected:not(:disabled){border-color:#ffe18a;box-shadow:inset 0 0 0 1px rgba(255,226,138,.65),0 0 12px rgba(244,205,110,.55);filter:brightness(1.18)}
+.intro-main-menu button.menu-selected:not(:disabled)::before{content:"▶";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#ffe08a;font-size:.9em;text-shadow:1px 1px #000,0 0 7px #ffdb75;pointer-events:none}
+.intro-main-menu button:first-child{background:linear-gradient(180deg,#28688c,#17425f)}
+.intro-main-menu button:hover:not(:disabled){filter:brightness(1.25)}
+.intro-main-menu button:disabled{opacity:.38;filter:grayscale(.8);cursor:not-allowed;border-color:#66717b;color:#b4bbc3;background:#202a35;box-shadow:none}
+.intro-menu-hint{min-height:14px;text-align:center;color:#d6dce6;font:10px/1.35 monospace}
+.save-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.save-tools button,.save-tools label{border:1px solid #bd9a55;background:#18263a;color:#ffe8a9;font:700 11px monospace;padding:8px 11px;cursor:pointer;border-radius:3px}
+.save-tools button:disabled{opacity:.4;cursor:not-allowed}
+.save-tools input{display:none}
+.save-status{margin-top:7px;color:#b8c5ca;font:11px/1.5 monospace;text-align:center}
+.frame:fullscreen .intro-main-menu{width:min(390px,70%);bottom:clamp(65px,12%,120px);padding:16px;gap:11px}
+.frame:fullscreen .intro-main-menu button{min-height:52px;font-size:21px}
+.frame:fullscreen .intro-menu-hint{font-size:12px}
+@media(max-width:600px){.intro-main-menu{width:min(280px,84%);bottom:clamp(48px,10%,70px);padding:8px;gap:6px}.intro-main-menu button{min-height:36px;font-size:13px}.intro-menu-hint{font-size:8px}}
+.intro-controls{z-index:22}
+.intro-caption{display:none!important;position:absolute;top:9px;left:12px;color:#f6d365;font:700 10px/1.2 monospace;letter-spacing:.1em;text-shadow:1px 1px #000;pointer-events:none}
+.intro-controls{position:absolute;left:10px;right:auto;bottom:9px;display:flex;gap:7px;align-items:center}
+.game-audio-controls{position:absolute;z-index:22;top:auto;right:10px;bottom:10px;display:flex;gap:7px;align-items:center;pointer-events:auto}
+.intro-control-btn{border:1px solid #c98a1e;background:rgba(10,16,31,.94);color:#ffe7a0;font:700 10px monospace;letter-spacing:.04em;padding:7px 9px;border-radius:2px;box-shadow:2px 2px 0 #000;cursor:pointer}
+.intro-control-btn:hover{background:#3a1c5a}
+.intro-control-btn[hidden]{display:none!important}
+.intro-volume{display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid rgba(201,138,30,.75);border-radius:2px;background:rgba(10,16,31,.94);box-shadow:2px 2px 0 #000}
+.intro-volume button{width:22px;height:22px;padding:0;border:1px solid #8d702f;border-radius:2px;background:#18243a;color:#ffe7a0;font:800 14px/1 monospace;cursor:pointer}
+.intro-volume input[type=range]{width:clamp(68px,9vw,112px);height:16px;margin:0;accent-color:#e0b84f;cursor:pointer}
+.intro-volume output{min-width:32px;color:#ffe7a0;text-align:center;font:700 9px monospace}
+.intro-note{display:none!important;position:absolute;left:10px;bottom:12px;color:#d6c28c;font:8px monospace;opacity:.82;text-shadow:1px 1px #000;pointer-events:none}
+.intro-yugi-stack{display:none;position:absolute;z-index:6;left:4%;right:4%;bottom:5%;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:clamp(5px,1vw,9px);pointer-events:none}
+.intro-yugi-stack.visible{display:flex}
+.intro-kaiba-stack{display:none;position:absolute;z-index:7;left:4%;right:4%;bottom:5%;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:clamp(5px,1vw,9px);pointer-events:none}
+.intro-kaiba-stack.visible{display:flex}
+.intro-kaiba-portrait{display:block;margin-left:clamp(2px,.6vw,8px);width:clamp(76px,9vw,112px);height:auto;max-height:23vh;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))}
+.intro-yugi-portrait{display:block;margin-left:clamp(2px,.6vw,8px);width:clamp(76px,9vw,112px);height:auto;max-height:23vh;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))}
+.intro-readable-dialogue{display:block;position:relative;z-index:auto;left:auto;right:auto;bottom:auto;width:100%;padding:clamp(10px,1.6vw,18px) clamp(14px,2vw,24px);border:2px solid #59e5e6;border-radius:7px;background:linear-gradient(180deg,rgba(3,25,34,.98),rgba(3,12,22,.98));box-shadow:0 0 0 3px #020812,0 8px 24px #000d;color:#fff;font-family:Arial,system-ui,sans-serif;text-align:center;pointer-events:none}
+.intro-readable-dialogue .speaker{display:inline-block;margin-bottom:5px;padding:3px 10px;border:1px solid #d8b65e;border-radius:3px;background:#101c2b;color:#ffe49a;font:bold clamp(12px,1.3vw,16px)/1.2 monospace;letter-spacing:.1em}
+.intro-readable-dialogue .line{font-size:clamp(18px,2.25vw,30px);font-weight:800;line-height:1.3;letter-spacing:.01em;color:#f5fbff;text-shadow:0 2px 2px #000,0 0 8px rgba(65,210,225,.28)}
+.frame:fullscreen .intro-yugi-stack,.frame:fullscreen .intro-kaiba-stack{bottom:6%;gap:12px}
+.frame:fullscreen .intro-yugi-portrait,.frame:fullscreen .intro-kaiba-portrait{width:clamp(100px,10vw,145px);max-height:25vh}
+.frame:fullscreen .intro-readable-dialogue{padding:18px 28px}
+.frame:fullscreen .intro-readable-dialogue .speaker{font-size:18px}
+.frame:fullscreen .intro-readable-dialogue .line{font-size:clamp(26px,2.4vw,38px)}
+@media(max-width:600px){.intro-yugi-stack,.intro-kaiba-stack{left:3%;right:3%;bottom:4%;gap:5px}.intro-yugi-portrait,.intro-kaiba-portrait{width:clamp(64px,22vw,84px);max-height:19vh}.intro-readable-dialogue{padding:9px 10px}.intro-readable-dialogue .line{font-size:clamp(16px,4.2vw,21px);line-height:1.25}.intro-readable-dialogue .speaker{font-size:12px}}
+.frame:fullscreen .intro-caption{top:18px;left:20px;font-size:14px}
+.frame:fullscreen .intro-controls{left:20px;right:auto;bottom:18px;gap:12px}
+.frame:fullscreen .game-audio-controls{top:auto;right:20px;bottom:20px;gap:12px}
+.frame:fullscreen .intro-control-btn{font-size:14px;padding:10px 14px}
+.frame:fullscreen .intro-volume{gap:7px;padding:6px 8px}
+.frame:fullscreen .intro-volume button{width:28px;height:28px;font-size:18px}
+.frame:fullscreen .intro-volume input[type=range]{width:clamp(100px,10vw,150px)}
+.frame:fullscreen .intro-volume output{font-size:12px;min-width:40px}
+.frame:fullscreen .intro-note{left:20px;bottom:24px;font-size:11px}
+@media(max-width:600px){.intro-caption{font-size:8px;top:6px;left:7px}.intro-control-btn{font-size:8px;padding:6px}.intro-note{font-size:6px;bottom:7px;left:7px}.intro-controls{left:7px;right:auto;bottom:6px;gap:4px}.game-audio-controls{top:auto;right:7px;bottom:7px;gap:4px}.intro-volume{gap:2px;padding:3px}.intro-volume button{width:18px;height:19px;font-size:12px}.intro-volume input[type=range]{width:55px}.intro-volume output{font-size:8px;min-width:27px}}
+
+
+/* Tela de jogo no padrão Game Boy Advance: 240 × 160 (3:2), ampliada 4× no desktop. */
+.app{width:min(100%,1040px);margin-inline:auto}
+.stage{
+  width:min(100%,960px,calc(90vh * 1.5));
+  aspect-ratio:3 / 2;
+  height:auto;
+  min-height:0;
+  margin-inline:auto;
+  display:grid;
+  place-items:center;
+  background:#050912;
+}
+#game{
+  width:100%;
+  height:100%;
+  max-height:none;
+  max-width:100%;
+  object-fit:fill;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.frame:fullscreen .stage{
+  width:min(96vw,calc(80vh * 1.5),1440px);
+  height:auto;
+  aspect-ratio:3 / 2;
+  min-height:0;
+  margin:auto;
+}
+.frame:fullscreen #game{
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:none;
+  object-fit:fill;
+}
+@media(max-width:680px){
+  .stage{width:100%;aspect-ratio:3 / 2;min-height:0}
+  #game{width:100%;height:100%;max-height:none}
+}
+
+
+
+/* Botão de tela cheia acessível durante a abertura e a exploração, sem tocar nas cenas. */
+.fullscreen-toggle{position:absolute;z-index:60;top:10px;right:clamp(112px,14%,180px);padding:7px 10px;border:1px solid #d5b45c;border-radius:3px;background:rgba(7,14,26,.92);color:#ffe8a9;font:800 10px/1 monospace;letter-spacing:.05em;text-shadow:1px 1px #000;box-shadow:2px 2px 0 #000;white-space:nowrap}
+.fullscreen-toggle:hover{background:#304761}
+.frame:fullscreen .fullscreen-toggle{top:16px;right:clamp(132px,14%,200px);font-size:13px;padding:9px 12px}
+@media(max-width:680px){.fullscreen-toggle{top:7px;right:clamp(92px,25%,125px);padding:6px 7px;font-size:8px}.frame:fullscreen .fullscreen-toggle{top:10px;right:clamp(100px,27%,140px);font-size:9px;padding:7px 8px}}
+
+/* Relógio do jogo: mostrador menor, transparente e com hora logo abaixo. */
+.game-clock{display:none;position:absolute;z-index:4;top:1.8%;right:1.8%;width:12%;max-width:190px;aspect-ratio:250 / 326;pointer-events:none;container-type:inline-size;filter:drop-shadow(1px 2px 2px #0008)}
+.game-clock.visible{display:block}
+#gameClockCanvas{position:absolute;left:0;top:0;display:block;width:100%;height:76.7%;image-rendering:pixelated;image-rendering:crisp-edges}
+.game-clock-readout{position:absolute;left:0;right:0;top:78%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3%;padding:0;background:transparent;border:0;box-shadow:none;text-align:center}
+.game-clock-time{font:900 12cqi/1.02 Arial,system-ui,sans-serif;letter-spacing:.01em;color:#ffe05d;text-shadow:1px 1px 0 #7c1d16,2px 2px 0 #070b13;white-space:nowrap}
+.game-clock-day{font:800 7cqi/1.05 Arial,system-ui,sans-serif;letter-spacing:.08em;color:#fff;text-shadow:1px 1px 0 #05080c,0 0 3px #000}
+@media(max-width:680px){.game-clock{top:2%;right:2%;width:15%;max-width:130px}.game-clock-readout{gap:2%}}
+.frame:fullscreen .game-clock{top:2%;right:2%;width:11%;max-width:195px}
+
+/* Celular do jogador: HUD fixo na tela, presente no quarto e na casa. */
+.player-phone-hud{display:none;position:absolute;z-index:4;left:1.2%;bottom:1.4%;width:11.5%;max-width:100px;min-width:58px;aspect-ratio:265 / 393;overflow:hidden;pointer-events:none;container-type:inline-size;filter:drop-shadow(1px 2px 2px #0008)}
+.player-phone-hud.visible{display:block}
+.player-phone-crop{position:absolute;inset:0;overflow:hidden;background:transparent}
+.player-phone-crop img{position:absolute;display:block;width:232.6%;max-width:none;height:auto;left:-66.8%;top:-3%;image-rendering:auto;user-select:none;-webkit-user-drag:none}
+.player-phone-name{position:absolute;left:26%;top:7.45%;width:48%;height:5.7%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,#c8d1d8 0%,#b6c1ca 52%,#aeb9c2 100%);border-radius:1px;color:#15252d;font:900 9.5cqi/1 monospace;letter-spacing:-.09em;text-align:center;text-transform:uppercase;text-shadow:0 0 1px rgba(245,255,229,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(40,55,70,.18)}
+.frame:fullscreen .player-phone-hud{left:1.5%;bottom:1.8%;width:10.5%;max-width:120px}
+@media(max-width:680px){.player-phone-hud{left:1%;bottom:1%;width:13%;min-width:54px;max-width:82px}.player-phone-name{font-size:9cqi}}
+
+
+/* v5.5 — diálogo posicionado imediatamente acima dos controles de volume. */
+.frame{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
+.frame > .stage{flex:0 0 auto;width:100%;min-width:0}
+.frame > .dialog-ui{position:relative;inset:auto;align-self:center;flex:0 0 auto;width:min(88%,980px);max-width:100%;margin:8px auto 2px;transform:none;z-index:6;max-height:20vh;overflow-y:auto}
+@media(max-width:680px){
+  .frame > .dialog-ui{width:96%;margin:6px auto 2px;max-height:24vh;padding:8px 10px}
+  .frame > .dialog-ui .dialog-body{font-size:clamp(14px,3.5vw,18px)}
+}
+/* Tela cheia: reservar espaço próprio para a caixa, mantendo o celular dentro do mapa. */
+.frame:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow-y:auto}
+.frame:fullscreen > .stage{flex:0 1 auto;width:min(96vw,calc((100vh - 190px)*1.5),1440px);height:auto;aspect-ratio:3/2;min-height:0;border:0}
+.frame:fullscreen > .stage #game{display:block;width:100%;height:100%;max-width:100%;max-height:calc(100vh - 190px);object-fit:fill}
+.frame:fullscreen > .dialog-ui{position:relative;inset:auto;align-self:center;flex:0 0 auto;width:min(88vw,calc((100vh - 190px)*1.5),1100px);max-width:100%;max-height:16vh;margin:0 auto;padding:10px 18px;transform:none}
+.frame:fullscreen > .dialog-ui .dialog-body{font-size:clamp(16px,1.7vw,26px)}
+
+/* v5.6 — diálogo ao lado do celular, acima da faixa dos controles de volume. */
+.frame > .dialog-ui{
+  display:none;position:absolute;z-index:25;
+  top:auto;left:calc(1.2% + 11.5% + 18px);right:12px;bottom:54px;
+  width:auto;max-width:none;
+  margin:0;padding:clamp(9px,1.1vw,15px) clamp(12px,1.5vw,20px);
+  max-height:20vh;overflow-y:auto;transform:none;
+}
+.frame > .dialog-ui.visible{display:block}
+.frame:fullscreen > .dialog-ui{
+  top:auto;left:calc(1.5% + 10.5% + 22px);right:20px;bottom:66px;
+  width:auto;max-width:none;max-height:18vh;margin:0;
+}
+@media(max-width:680px){
+  .frame > .dialog-ui{left:calc(1% + 13% + 14px);right:8px;bottom:44px;width:auto;max-width:none;max-height:21vh;margin:0;padding:8px 10px}
+  .frame > .dialog-ui .dialog-body{font-size:clamp(12px,3.2vw,17px)}
+  .frame > .dialog-ui .dialog-hint{font-size:10px}
+  .frame:fullscreen > .dialog-ui{left:calc(1.5% + 10.5% + 16px);right:10px;bottom:58px;width:auto;max-height:19vh}
+}
+
+
+
+/* v5.7 — posicionamento correto: #dialogUI é filho de .stage, não de .frame.
+   Fica à direita do celular, alinhado pela base; reserva a faixa inferior direita
+   dos controles de volume para que não haja sobreposição. */
+.stage > .dialog-ui{
+  display:none;
+  position:absolute;
+  z-index:25;
+  top:auto;
+  left:calc(1.2% + min(11.5%, 100px) + 14px);
+  right:clamp(300px, 27%, 360px);
+  bottom:1.4%;
+  width:auto;
+  max-width:none;
+  max-height:24vh;
+  margin:0;
+  padding:clamp(9px, 1.1vw, 15px) clamp(12px, 1.5vw, 20px);
+  overflow-y:auto;
+  transform:none;
+}
+.stage > .dialog-ui.visible{display:block}
+.frame:fullscreen .stage > .dialog-ui{
+  left:calc(1.5% + min(10.5%, 120px) + 18px);
+  right:clamp(340px, 25%, 420px);
+  bottom:1.8%;
+  max-height:22vh;
+}
+@media(max-width:680px){
+  .stage > .dialog-ui{
+    left:calc(1% + max(13%, 54px) + 9px);
+    right:8px;
+    bottom:60px;
+    max-height:25vh;
+    padding:8px 10px;
+  }
+  .stage > .dialog-ui .dialog-body{font-size:clamp(12px, 3.2vw, 17px)}
+  .stage > .dialog-ui .dialog-hint{font-size:10px}
+  .frame:fullscreen .stage > .dialog-ui{
+    left:calc(1.5% + max(10.5%, 54px) + 12px);
+    right:10px;
+    bottom:60px;
+    max-height:24vh;
+  }
+}
+
+
+/* Controles exclusivos da cópia de teste: escala e personagem. */
+.player-test-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 auto 12px;padding:10px 12px;background:linear-gradient(180deg,#14263d,#0c1728);border:1px solid #8b7548;box-shadow:inset 0 0 0 1px #283e5d;border-radius:5px}
+.player-test-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.player-test-label{font:800 10px/1.2 monospace;letter-spacing:.08em;color:#e5ca8e;margin-right:3px}
+.player-test-button{padding:7px 10px;border:1px solid #52677f;border-radius:3px;background:#17283d;color:#e7edf5;font:700 11px/1.2 monospace;cursor:pointer}
+.player-test-button:hover{border-color:#e5ca8e;background:#233d5a}
+.player-test-button.active{border-color:#e5ca8e;background:#22516a;color:#fff2c8;box-shadow:inset 0 0 0 1px #a68b58}
+.player-test-readout{margin-left:auto;color:#b9c9d9;font:11px/1.3 monospace}
+@media(max-width:680px){.player-test-controls{align-items:flex-start;flex-direction:column}.player-test-readout{margin-left:0}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>YU-GI-OH! MONSTRO DE DUELO</h1><div class="sub" id="sceneSub">LOCAL ATUAL: QUARTO DO JOGADOR</div></div>
+ <div class="ver">CÓPIA DE TESTE<br>ESCALA 24 / 28 / 32 · TRÊS PERSONAGENS</div>
+</header>
+
+<div class="player-test-controls" id="playerTestControls" aria-label="Controles de teste do personagem">
+ <div class="player-test-group">
+  <span class="player-test-label">PERSONAGEM</span>
+  <button type="button" class="player-test-button active" data-player-sprite="classic">Menino original</button>
+  <button type="button" class="player-test-button" data-player-sprite="body">Corpo-base</button>
+  <button type="button" class="player-test-button" data-player-sprite="short">Cabelo curto</button>
+ </div>
+ <div class="player-test-group">
+  <span class="player-test-label">TAMANHO NO MAPA</span>
+  <button type="button" class="player-test-button" data-player-size="24">24 px</button>
+  <button type="button" class="player-test-button" data-player-size="28">28 px</button>
+  <button type="button" class="player-test-button active" data-player-size="32">32 px</button>
+ </div>
+ <div class="player-test-readout" id="playerTestReadout">Menino original · 32 × 32 pixels</div>
+</div>
+<div class="frame"><button id="expandGame" class="fullscreen-toggle" type="button" aria-label="Entrar em tela cheia" title="Ampliar o jogo para tela cheia">⛶ TELA CHEIA</button><div class="stage"><canvas id="game" width="240" height="160" tabindex="0" aria-label="Quarto e exterior da casa em YU-GI-OH! Monstro de Duelo"></canvas><div class="location-ui" id="locationUI">Quarto do jogador</div><div class="prompt-ui" id="promptUI"></div><div class="loading" id="loading">Carregando o quarto e as quatro camadas originais da cena 2…<br>É necessária conexão com a internet na primeira abertura.</div><div class="intro-overlay hidden" id="introOverlay" aria-label="Abertura cinematográfica: falas de Yugi e Kaiba">
+<audio id="introYugiVoice" preload="auto" playsinline src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/13db4435b2163791e90268ae4fd8916b9be4a5f8/voz%20%20do%20yugi%20mago%20negro%20ataca.mp3"></audio>
+<audio id="introKaibaVoice" preload="auto" playsinline src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/b4bcf601354b6e325b8e46e5b6963e7476c78ad4/voz%20do%20kaiba%20dragao%20branco%20de%20olhos%20azuis.mp3"></audio>
+<canvas class="intro-canvas" id="introCanvas" width="240" height="160" aria-label="Animação de abertura pixel art"></canvas>
+<img class="intro-title-image" id="introTitleImage" src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/82826269db8872fcd76290554b16ebfef5fb46ae/menu%20do%20jogo.jpeg" alt="Capa do jogo Yu-Gi-Oh! Monstros de Duelo">
+<div class="intro-start-prompt" id="introStartPrompt">▶ PRESSIONE ENTER</div>
+<div class="intro-main-menu" id="introMainMenu" aria-label="Menu principal">
+ <button type="button" id="newGameButton">NOVO JOGO</button>
+ <button type="button" id="continueGameButton" disabled>CONTINUE</button>
+ <div class="intro-menu-hint" id="continueHint">CONTINUE FICA DISPONÍVEL APÓS O PRIMEIRO SAVE</div>
+ <div class="intro-menu-hint" id="mainMenuControlsHint">↑ / ↓: ESCOLHER · X: CONFIRMAR</div>
+</div>
+<div class="name-entry-overlay" id="nameEntryOverlay" aria-label="Escolha o nome do jogador">
+ <div class="name-entry-display" id="nameEntryDisplay" aria-live="polite"></div>
+ <div class="name-entry-key-grid" id="nameEntryKeys" aria-label="Teclado de letras"></div>
+ <button class="name-entry-hit name-entry-home" type="button" data-name-action="home" aria-label="Início do nome"></button>
+ <button class="name-entry-hit name-entry-end" type="button" data-name-action="end" aria-label="Final do nome"></button>
+ <button class="name-entry-hit name-entry-left" type="button" data-name-action="left" aria-label="Mover cursor para a esquerda"></button>
+ <button class="name-entry-hit name-entry-right" type="button" data-name-action="right" aria-label="Mover cursor para a direita"></button>
+ <button class="name-entry-hit name-entry-delete" type="button" data-name-action="delete" aria-label="Apagar letra"></button>
+ <button class="name-entry-hit name-entry-ok" type="button" data-name-action="confirm" aria-label="Confirmar nome"></button>
+ <div class="name-entry-feedback" id="nameEntryFeedback" aria-live="polite"></div>
+</div>
+<div class="intro-yugi-stack" id="introYugiStack" aria-live="polite">
+ <canvas class="intro-yugi-portrait" id="introYugiPortrait" width="65" height="65" aria-label="Rosto do Yugi sem fundo rosa"></canvas>
+ <div class="intro-readable-dialogue" id="introReadableDialogue" role="status">
+  <span class="speaker">YUGI</span>
+  <div class="line">Mago Negro, ataque da Magia Negra!</div>
+ </div>
+</div>
+<div class="intro-kaiba-stack" id="introKaibaStack" aria-live="polite">
+ <canvas class="intro-kaiba-portrait" id="introKaibaPortrait" width="65" height="65" aria-label="Rosto de Seto Kaiba sem fundo verde"></canvas>
+ <div class="intro-readable-dialogue" id="introKaibaDialogue" role="status">
+  <span class="speaker">SETO KAIBA</span>
+  <div class="line">Dragão Branco de Olhos Azuis, ataque com Rajada Branca de Destruição!</div>
+ </div>
+</div>
+<div class="intro-caption" id="introCaption">UMA AVENTURA DE CARTAS COMEÇA</div>
+<div class="intro-controls">
+  <button id="skipIntro" class="intro-control-btn" type="button">PULAR ABERTURA</button>
+</div>
+<div class="intro-note" id="introNote">Yugi · Kaiba · Mago Negro · Dragão · cartas animadas</div>
+</div>
+<div class="game-audio-controls" role="group" aria-label="Controles de som e volume do jogo">
+  <button id="introSound" class="intro-control-btn" type="button">♪ SOM: LIGADO</button>
+  <div class="intro-volume" role="group" aria-label="Controle de volume do áudio">
+   <button id="introVolumeDown" type="button" aria-label="Diminuir volume">−</button>
+   <input id="introVolume" type="range" min="0" max="100" step="5" value="70" aria-label="Volume do áudio" aria-valuetext="70%">
+   <output id="introVolumeValue" for="introVolume">70%</output>
+   <button id="introVolumeUp" type="button" aria-label="Aumentar volume">+</button>
+  </div>
+</div>
+<!-- Música de abertura via YouTube e trilhas MP3 das demais telas/cenas. -->
+<audio id="openingMusicAudio" preload="auto" playsinline src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/e07a962a6b1a8487085ff361e1ca881398d0174a/m%C3%BAsica%20da%20abertura.mp3"></audio>
+<audio id="stageMusicAudio" preload="none" loop playsinline></audio>
+<div class="game-clock" id="gameClock" aria-label="Relógio do jogo" aria-live="polite">
+ <canvas id="gameClockCanvas" width="250" height="250" aria-hidden="true"></canvas>
+ <div class="game-clock-readout">
+  <div class="game-clock-time" id="gameClockTime">5:45 AM</div>
+  <div class="game-clock-day" id="gameClockDay">DIA 1</div>
+ </div>
+</div>
+<div class="player-phone-hud" id="playerPhoneHud" aria-label="Celular do jogador">
+ <div class="player-phone-crop">
+  <img src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/381de46d1cf35534e82439ef48b704296178c993/celular.png" alt="Celular do jogador" draggable="false">
+  <span class="player-phone-name" id="playerPhoneName" aria-label="Nome do jogador"></span>
+ </div>
+</div>
+<div class="dialog-ui" id="dialogUI"><div class="dialog-title" id="dialogTitle"></div><div class="dialog-body" id="dialogBody"></div><div class="dialog-hint" id="dialogHint">(X) CONTINUAR</div></div>
+<div class="phone-menu-overlay" id="phoneMenuOverlay" aria-hidden="true" aria-label="Menu do celular do jogador">
+ <div class="phone-menu-screen" role="group" aria-label="Menu de jogador estilo Yu-Gi-Oh! GX Tag Force">
+  <img class="phone-menu-art" src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/9520ee7e4c2bbebe85d97888a54e1bc2dc3e5c28/op%C3%A7%C3%A3o%20do%20celular.jpeg" alt="Menu do celular: Menu de Deck, Status, Mapa, Calendário, Opções e Terminar Jogo" draggable="false">
+  <div class="phone-menu-rows" id="phoneMenuRows">
+   <button type="button" class="phone-menu-row" data-phone-menu-index="0" aria-label="Menu de Deck" title="Menu de Deck"></button>
+   <button type="button" class="phone-menu-row" data-phone-menu-index="1" aria-label="Status" title="Status"></button>
+   <button type="button" class="phone-menu-row" data-phone-menu-index="2" aria-label="Mapa" title="Mapa"></button>
+   <button type="button" class="phone-menu-row" data-phone-menu-index="3" aria-label="Calendário" title="Calendário"></button>
+   <button type="button" class="phone-menu-row" data-phone-menu-index="4" aria-label="Opções" title="Opções"></button>
+   <button type="button" class="phone-menu-row" data-phone-menu-index="5" aria-label="Terminar Jogo" title="Terminar Jogo"></button>
+  </div>
+  <div class="phone-menu-description" id="phoneMenuDescription" aria-live="polite">Editar seu Deck, checar Receitas, etc.</div>
+  <section class="phone-menu-detail" id="phoneMenuDetail" hidden aria-live="polite">
+   <div class="phone-menu-detail-title" id="phoneMenuDetailTitle"></div>
+   <div class="phone-menu-detail-body" id="phoneMenuDetailBody"></div>
+   <div class="phone-menu-detail-hint">(Z) VOLTAR AO MENU</div>
+   <button class="phone-menu-detail-back" id="phoneMenuDetailBack" type="button">VOLTAR</button>
+  </section>
+  <section class="phone-calendar-view" id="phoneCalendarView" hidden aria-label="Calendário de eventos do jogo">
+   <img class="phone-calendar-art" src="https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/44a1105648268271cbb875ca62c09ee62d20be00/calend%C3%A1rio.jpeg" alt="Calendário inspirado no visual de Yu-Gi-Oh! GX Tag Force" draggable="false">
+   <div class="phone-calendar-month" id="phoneCalendarMonth"></div>
+   <div class="phone-calendar-grid" id="phoneCalendarGrid" aria-label="Dias do mês"></div>
+   <div class="phone-calendar-event" id="phoneCalendarEvent" aria-live="polite">
+    <div class="phone-calendar-event-date" id="phoneCalendarEventDate"></div>
+    <div class="phone-calendar-event-note" id="phoneCalendarEventNote"></div>
+   </div>
+   <div class="phone-calendar-help">◀ / ▶: DIA · ▲ / ▼: SEMANA · X: HOJE · Z: VOLTAR</div>
+  </section>
+  <div class="phone-menu-help">▲ / ▼ OU W / S: ESCOLHER · X: CONFIRMAR · Z: VOLTAR</div>
+ </div>
+</div></div></div>
+<div class="info">
+ <div class="controls"><b>WASD / Setas:</b> movimentar &nbsp; <b>Shift:</b> correr<br><b>Dica:</b> clique no cenário uma vez se o teclado não responder.<br><b>Abertura:</b> as falas de Yugi e Kaiba são reproduzidas até o fim de cada áudio; a cena de Kaiba aguarda o término da dublagem; o som começa ativado por padrão e o volume controla música e vozes. Pular abertura leva à tela PRESS START; pressione Enter para continuar.<br><b>X:</b> interagir / avançar diálogo &nbsp; <b>Z:</b> abrir o menu do celular; na tela de nome, apagar letra &nbsp; <b>Esc:</b> fechar</div>
+ <div class="status" id="status">CARREGANDO RECURSOS…</div>
+</div>
+<div class="mobile" aria-label="Controles de toque">
+ <button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button><button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button><button class="act" data-action="talk">INTERAGIR<br>X</button>
+</div>
+<div class="save-tools" aria-label="Gerenciar arquivo de salvamento">
+ <button id="exportSaveButton" type="button" disabled>BAIXAR SAVE ATUALIZADO</button>
+ <label for="importSaveInput">IMPORTAR SAVE</label>
+ <input id="importSaveInput" type="file" accept=".json,application/json">
+</div>
+<div class="save-status" id="saveStatus">YU-GI-OH! Monstro de Duelo · Versão 7.7 · Colisões verdes, interações rosas e ponto de saída preto aplicados pelas duas referências do quarto · Tela em resolução nativa de Game Boy Advance: 240 × 160 pixels (proporção 3:2), ampliada sem suavização. O relógio mostra apenas o mostrador em tamanho reduzido, sem placa de fundo, e posiciona hora e dia abaixo da imagem. O celular do jogador permanece no canto inferior esquerdo, com o nome escolhido em tamanho maior e sem o rótulo “NOME” impresso na imagem. O progresso é salvo automaticamente neste navegador. NOVO JOGO pede o nome do jogador; na tela de nome, use as setas ou WASD para escolher letras, X para selecionar e Z para apagar; durante o jogo, Z abre o menu do celular com Deck, Status e Calendário; no calendário, setas navegam pelos dias, X retorna à data atual e Z volta; setas navegam, X confirma e Z volta/fecha; Terminar Jogo salva o progresso e retorna à tela NOVO JOGO/CONTINUE; Enter confirma o nome. BAIXAR SAVE ATUALIZADO exporta o progresso mais recente. O relógio inicia às 05:45 e avança 15 minutos por troca de cena; a área externa escurece às 18:00. Cada tela e cenário possui sua própria música de fundo, controlada pelo volume geral. O navegador pode exigir um primeiro clique para liberar o áudio.</div>
+<div class="panel">
+ <h2>Diagnóstico das cenas originais</h2>
+ <div class="layers">
+  <label class="layer"><input type="checkbox" data-layer="1" checked> Quarto — Fundo 1</label>
+  <label class="layer"><input type="checkbox" data-layer="2" checked> Quarto — Fundo 2</label>
+  <label class="layer"><input type="checkbox" data-layer="3" checked> Quarto — Fundo 3</label>
+  <label class="layer"><input type="checkbox" data-layer="4" checked> Quarto — Fundo 4</label>
+  <label class="layer"><input type="checkbox" data-out-layer="4" checked> Exterior — Fundo 4 (composição principal)</label>
+ </div>
+ <div class="actions">
+  <button id="allLayers">Mostrar composição completa</button>
+  <button id="onlyBase">Mostrar somente base do quarto</button>
+  <button id="onlyOutsideBase">Restaurar composição do exterior</button>
+  <button id="resetPlayer">Reposicionar jogador</button>
+  <button id="showWalkArea">Mostrar área caminhável</button><button id="returnRoom" style="display:none">Voltar ao quarto</button>
+ </div>
+</div>
+<div class="note">YU-GI-OH! Monstro de Duelo. As colisões internas do quarto seguem a referência: linhas verdes bloqueiam a passagem; pontos rosas permitem interações com cama, computador, armário e porta; a marca preta indica o ponto de retorno/saída. O tapete permanece caminhável; as colisões e interações da área externa da casa permanecem inalteradas. O celular do jogador aparece no canto inferior esquerdo durante o jogo; o rótulo impresso “NOME” foi coberto e substituído pelo nome escolhido em tamanho maior, sem identificação duplicada no topo. Na abertura, Yugi fala primeiro e Kaiba tem sua própria dublagem sincronizada com o retrato e o diálogo; a transição da cena de Kaiba aguarda o fim completo do MP3 para não cortar a fala. Os fundos coloridos dos retratos e o fundo verde da folha de cartas são convertidos em transparência. O relógio do jogo inicia às 05:45 e avança 15 minutos ao trocar entre quarto e área externa; a iluminação externa faz transição para noite a partir das 18:00. A cena 2 não contém NPCs. O Fundo 4 é usado como composição visual do exterior. A área caminhável da área externa continua restrita à rua visível e à escadaria central; a faixa preta/transparente fora da imagem é bloqueada. A interação externa para entrar na casa permanece ativa.</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:true});
+const statusEl=document.getElementById('status'),loadingEl=document.getElementById('loading');
+const locationEl=document.getElementById('locationUI'),sceneSubEl=document.getElementById('sceneSub');
+const dialogUI=document.getElementById('dialogUI'),dialogTitle=document.getElementById('dialogTitle'),dialogBody=document.getElementById('dialogBody'),dialogHint=document.getElementById('dialogHint'),promptUI=document.getElementById('promptUI');
+const introOverlay=document.getElementById('introOverlay');
+const introCanvas=document.getElementById('introCanvas');
+const introTitleImage=document.getElementById('introTitleImage');
+const introStartPrompt=document.getElementById('introStartPrompt');
+const introMainMenu=document.getElementById('introMainMenu');
+const newGameButton=document.getElementById('newGameButton');
+const continueGameButton=document.getElementById('continueGameButton');
+const continueHint=document.getElementById('continueHint');
+const nameEntryOverlay=document.getElementById('nameEntryOverlay');
+const nameEntryDisplay=document.getElementById('nameEntryDisplay');
+const nameEntryKeys=document.getElementById('nameEntryKeys');
+const nameEntryFeedback=document.getElementById('nameEntryFeedback');
+const exportSaveButton=document.getElementById('exportSaveButton');
+const importSaveInput=document.getElementById('importSaveInput');
+const saveStatus=document.getElementById('saveStatus');
+const gameClockEl=document.getElementById('gameClock');
+const gameClockCanvas=document.getElementById('gameClockCanvas');
+const gameClockTimeEl=document.getElementById('gameClockTime');
+const gameClockDayEl=document.getElementById('gameClockDay');
+const playerPhoneHud=document.getElementById('playerPhoneHud');
+const playerPhoneNameEl=document.getElementById('playerPhoneName');
+const phoneMenuOverlay=document.getElementById('phoneMenuOverlay');
+const phoneMenuRows=Array.from(document.querySelectorAll('.phone-menu-row'));
+const phoneMenuDescription=document.getElementById('phoneMenuDescription');
+const phoneMenuDetail=document.getElementById('phoneMenuDetail');
+const phoneMenuDetailTitle=document.getElementById('phoneMenuDetailTitle');
+const phoneMenuDetailBody=document.getElementById('phoneMenuDetailBody');
+const phoneMenuDetailBack=document.getElementById('phoneMenuDetailBack');
+const phoneCalendarView=document.getElementById('phoneCalendarView');
+const phoneCalendarMonth=document.getElementById('phoneCalendarMonth');
+const phoneCalendarGrid=document.getElementById('phoneCalendarGrid');
+const phoneCalendarEventDate=document.getElementById('phoneCalendarEventDate');
+const phoneCalendarEventNote=document.getElementById('phoneCalendarEventNote');
+let phoneCalendarSelectedDate=null;
+// O calendário começa em 1º de maio de 2017, mês mostrado no modelo visual enviado.
+const GAME_CALENDAR_START=new Date(2017,4,1);
+let phoneMenuOpen=false,phoneMenuSelected=0,phoneMenuPage=null;
+const introCtx=introCanvas.getContext('2d');
+const skipIntroButton=document.getElementById('skipIntro');
+const introYugiStack=document.getElementById('introYugiStack');
+const introYugiPortrait=document.getElementById('introYugiPortrait');
+const introKaibaStack=document.getElementById('introKaibaStack');
+const introKaibaPortrait=document.getElementById('introKaibaPortrait');
+const introSoundButton=document.getElementById('introSound');
+const introVolumeSlider=document.getElementById('introVolume');
+const introVolumeValue=document.getElementById('introVolumeValue');
+const introVolumeDownButton=document.getElementById('introVolumeDown');
+const introVolumeUpButton=document.getElementById('introVolumeUp');
+const introYugiVoice=document.getElementById('introYugiVoice');
+const introKaibaVoice=document.getElementById('introKaibaVoice');
+const introCaption=document.getElementById('introCaption');
+let introPlaying=false,introAwaitStart=false,introTime=0,lastIntroPhase=-1;
+let mainMenuSelectedIndex=0;
+let introAudioContext=null,introAudioTimer=null,introAudioStep=0,introAudioEnabled=true,introMasterVolume=.70;
+const stageMusicAudio=document.getElementById('stageMusicAudio');
+stageMusicAudio.loop=true;stageMusicAudio.preload='none';
+const STAGE_MUSIC_URLS={
+ menu:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/c2afaaa8786082e14fa6f6d30fb721017cebe661/son%20do%20menu%20principal.mp3',
+ name:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/bc261ad019ea23b7879d70f845d3c95bf4094fa2/son%20da%20op%C3%A7%C3%A3o%20de%20nome.mp3',
+ room:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/b0693d84b275c14b8bc86c75cacb331d9acd3487/son%20do%20quarto.mp3',
+ outside:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/e07a962a6b1a8487085ff361e1ca881398d0174a/son%20da%20casa.mp3'
+};
+const OPENING_YOUTUBE_ID='m6hOLMiFruk';
+let currentMusicStage='';
+const openingMusicAudio=document.getElementById('openingMusicAudio');
+openingMusicAudio.loop=false;openingMusicAudio.preload='auto';
+const SAVE_KEY='theSacredCards.save.test-escala-24-28-32.v1';
+let memorySaveCache=null,hasStartedGame=false,saveElapsed=0,lastSaveSnapshot='';
+let playerName='',nameEntryValue='',nameEntryCaret=0;
+let nameEntrySelectedRow=0,nameEntrySelectedCol=0,nameEntrySelectedAction=-1;
+const NAME_ENTRY_ROWS=['abcdefghij','klmnopqrst','uvwxyz','ABCDEFGHIJ','KLMNOPQRST','UVWXYZ'];
+const NAME_ENTRY_ACTIONS=['left','right','delete','confirm'];
+// O relógio começa no mesmo horário de início de Tag Force (05:45).
+const GAME_CLOCK_START=5*60+45;
+let gameClockMinutes=GAME_CLOCK_START,gameClockDay=1;
+const GAME_CLOCK_STEP=15; // Cada troca de área avança 15 minutos, como no Tag Force.
+const GAME_CLOCK_IMAGE_URL='https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/9abf98af88e82c706d000ef44b8705e929ffbbe5/relogio.png';
+const PLAYER_NAME_MAX=8;
+const INTRO_W=240,INTRO_H=160,INTRO_LENGTH=17300,INTRO_START_PROMPT=15300;
+// Use exatamente o commit indicado pelo criador dos PNGs.
+const INTRO_ASSET_COMMIT='e2c56b2b96787f5497a57b345f3f11ee49bec4f0';
+const INTRO_ASSET_ROOT=`https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/${INTRO_ASSET_COMMIT}/`;
+const INTRO_ASSET_FILES={
+ yugi:'yugi.png',
+ mage:'mago ataca.png',
+ dragonAttack:'dragão ataca.png',
+ cards:'cartas animadas.png'
+};
+const introAssets={};
+const YUGI_PORTRAIT_URL='https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/4085a5d3a5070b4c876c02a5551ec6a2cd1ab570/yugi%20rosto.png';
+const KAIBA_IMAGE_URL='https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/4085a5d3a5070b4c876c02a5551ec6a2cd1ab570/kaiba.png';
+const KAIBA_PORTRAIT_URL='https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/4085a5d3a5070b4c876c02a5551ec6a2cd1ab570/kaiba%20rosto.png';
+function clampIntro(v,min,max){return Math.max(min,Math.min(max,v));}
+function formatGameClock(){
+ const h24=Math.floor(gameClockMinutes/60),minutes=gameClockMinutes%60;
+ const h12=((h24+11)%12)+1,period=h24>=12?'PM':'AM';
+ return `${h12}:${String(minutes).padStart(2,'0')} ${period}`;
+}
+function refreshGameClockDisplay(){
+ if(gameClockTimeEl)gameClockTimeEl.textContent=formatGameClock();
+ if(gameClockDayEl)gameClockDayEl.textContent=`DIA ${gameClockDay}`;
+ const showGameHud=hasStartedGame&&!introPlaying;
+ if(gameClockEl)gameClockEl.classList.toggle('visible',showGameHud);
+ if(playerPhoneHud)playerPhoneHud.classList.toggle('visible',showGameHud);
+ if(playerPhoneNameEl)playerPhoneNameEl.textContent=cleanPlayerName(playerName)||'JOGADOR';
+}
+function advanceGameClock(){
+ gameClockMinutes+=GAME_CLOCK_STEP;
+ // Após 23:45, começa um novo dia às 05:45, como o período livre de Tag Force.
+ if(gameClockMinutes>23*60+45){gameClockMinutes=GAME_CLOCK_START;gameClockDay++;}
+ refreshGameClockDisplay();
+}
+function getNightOpacity(){
+ const m=gameClockMinutes, duskStart=17*60, nightStart=18*60, dawnStart=6*60, dawnEnd=7*60;
+ if(m>=nightStart||m<dawnStart)return .44;
+ if(m>=duskStart&&m<nightStart)return .44*(m-duskStart)/(nightStart-duskStart);
+ if(m>=dawnStart&&m<dawnEnd)return .44*(1-(m-dawnStart)/(dawnEnd-dawnStart));
+ return 0;
+}
+function drawNightTint(){
+ const alpha=getNightOpacity();
+ if(alpha<=0)return;
+ ctx.save();ctx.fillStyle=`rgba(7,16,48,${alpha})`;ctx.fillRect(0,0,W,H);ctx.restore();
+}
+function loadGameClockAsset(){
+ return new Promise(resolve=>{
+  if(!gameClockCanvas){resolve(false);return;}
+  const image=new Image();image.crossOrigin='anonymous';
+  image.onload=()=>{
+   try{
+    // Recorta somente o mostrador analógico da imagem original, sem o fundo quadrado nem os números impressos.
+    const cw=250,ch=250;
+    const sourceSize=Math.min(Math.round(image.naturalHeight*.598),Math.round(image.naturalWidth*.40));
+    const sourceX=Math.round(image.naturalWidth*.525);
+    const sourceY=Math.round(image.naturalHeight*.024);
+    const clockCtx=gameClockCanvas.getContext('2d');
+    gameClockCanvas.width=cw;gameClockCanvas.height=ch;
+    clockCtx.imageSmoothingEnabled=false;clockCtx.clearRect(0,0,cw,ch);
+    clockCtx.save();
+    clockCtx.beginPath();
+    clockCtx.arc(cw/2,ch/2,cw*.486,0,Math.PI*2);
+    clockCtx.clip();
+    clockCtx.drawImage(image,sourceX,sourceY,sourceSize,sourceSize,0,0,cw,ch);
+    clockCtx.restore();
+    // A hora e o dia são texto HTML transparente, exibidos logo abaixo do mostrador.
+    refreshGameClockDisplay();resolve(true);
+   }catch(err){console.warn('Não foi possível preparar a imagem do relógio:',err);resolve(false);}
+  };
+  image.onerror=()=>{console.warn('Não foi possível carregar a imagem do relógio:',GAME_CLOCK_IMAGE_URL);resolve(false);};
+  image.src=GAME_CLOCK_IMAGE_URL;
+ });
+}
+function loadKaibaImage(){
+ return new Promise(resolve=>{
+  const image=new Image();image.crossOrigin='anonymous';
+  image.onload=()=>{
+   try{
+    const keyed=removeGreenBackground(image);
+    introAssets.kaiba={img:keyed,ok:true,w:image.naturalWidth,h:image.naturalHeight};
+    resolve(true);
+   }catch(err){console.warn('Não foi possível remover o fundo verde da imagem de Kaiba:',err);introAssets.kaiba={img:image,ok:true,w:image.naturalWidth,h:image.naturalHeight};resolve(true);}
+  };
+  image.onerror=()=>{console.warn('Não foi possível carregar a imagem de Kaiba:',KAIBA_IMAGE_URL);introAssets.kaiba={img:null,ok:false,w:0,h:0};resolve(false);};
+  image.src=KAIBA_IMAGE_URL;
+ });
+}
+function loadKaibaPortrait(){
+ return new Promise(resolve=>{
+  const image=new Image();image.crossOrigin='anonymous';
+  image.onload=()=>{
+   try{
+    const keyed=removeGreenBackground(image);
+    introKaibaPortrait.width=keyed.width;introKaibaPortrait.height=keyed.height;
+    const portraitCtx=introKaibaPortrait.getContext('2d');portraitCtx.imageSmoothingEnabled=false;portraitCtx.drawImage(keyed,0,0);
+    resolve(true);
+   }catch(err){console.warn('Não foi possível processar o retrato de Kaiba:',err);resolve(false);}
+  };
+  image.onerror=()=>{console.warn('Não foi possível carregar o retrato de Kaiba:',KAIBA_PORTRAIT_URL);resolve(false);};
+  image.src=KAIBA_PORTRAIT_URL;
+ });
+}
+function loadYugiPortrait(){
+ return new Promise(resolve=>{
+  const image=new Image();image.crossOrigin='anonymous';
+  image.onload=()=>{
+   try{
+    const w=image.naturalWidth,h=image.naturalHeight;
+    const work=document.createElement('canvas');work.width=w;work.height=h;
+    const wctx=work.getContext('2d',{willReadFrequently:true});
+    wctx.imageSmoothingEnabled=false;wctx.drawImage(image,0,0);
+    const frame=wctx.getImageData(0,0,w,h),px=frame.data,total=w*h;
+    const seen=new Uint8Array(total),queue=new Int32Array(total);let head=0,tail=0;
+    // A cor rosa/magenta é removida apenas quando está ligada às bordas da imagem.
+    // Assim, detalhes roxos ou avermelhados dentro do retrato não são apagados.
+    const isPink=i=>{
+     const o=i*4,r=px[o],g=px[o+1],b=px[o+2];
+     return r>92&&b>82&&(r-g)>38&&(b-g)>34&&Math.abs(r-b)<150;
+    };
+    const seed=i=>{if(!seen[i]&&isPink(i)){seen[i]=1;queue[tail++]=i;}};
+    for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}
+    for(let y=1;y<h-1;y++){seed(y*w);seed(y*w+w-1);}
+    while(head<tail){
+     const i=queue[head++],x=i%w,y=(i/w)|0;
+     if(x>0)seed(i-1);if(x<w-1)seed(i+1);if(y>0)seed(i-w);if(y<h-1)seed(i+w);
+    }
+    for(let i=0;i<total;i++)if(seen[i])px[i*4+3]=0;
+    introYugiPortrait.width=w;introYugiPortrait.height=h;
+    const portraitCtx=introYugiPortrait.getContext('2d');
+    portraitCtx.imageSmoothingEnabled=false;portraitCtx.putImageData(frame,0,0);
+    resolve(true);
+   }catch(err){console.warn('Não foi possível retirar o fundo rosa do retrato de Yugi:',err);resolve(false);}
+  };
+  image.onerror=()=>{console.warn('Não foi possível carregar o retrato de Yugi:',YUGI_PORTRAIT_URL);resolve(false);};
+  image.src=YUGI_PORTRAIT_URL;
+ });
+}
+function removeGreenBackground(source){
+ // Converte o chroma verde em transparência uma única vez, preservando as cartas.
+ const keyed=document.createElement('canvas');
+ keyed.width=source.naturalWidth;keyed.height=source.naturalHeight;
+ const kctx=keyed.getContext('2d',{willReadFrequently:true});
+ kctx.drawImage(source,0,0);
+ try{
+  const frame=kctx.getImageData(0,0,keyed.width,keyed.height),px=frame.data;
+  for(let i=0;i<px.length;i+=4){
+   const r=px[i],g=px[i+1],b=px[i+2];
+   const other=Math.max(r,b),dominance=g-other;
+   if(g>95&&dominance>20&&g>r*1.12&&g>b*1.10){
+    const remove=clampIntro((dominance-16)/34,0,1);
+    px[i+3]=Math.round(px[i+3]*(1-remove));
+    // Reduz o reflexo verde nos pixels de borda sem alterar os detalhes da carta.
+    if(px[i+3]>0&&remove>0){px[i+1]=Math.round(g-(g-other)*remove*.88);}
+    if(px[i+3]<12)px[i+3]=0;
+   }
+  }
+  kctx.putImageData(frame,0,0);
+ }catch(err){console.warn('A transparência verde não pôde ser processada neste navegador:',err);}
+ return keyed;
+}
+function loadIntroAsset(name){
+ return new Promise(resolve=>{
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{
+   const entry={img,ok:true,w:img.naturalWidth,h:img.naturalHeight};
+   if(name==='cards')entry.img=removeGreenBackground(img);
+   introAssets[name]=entry;resolve(true);
+  };
+  img.onerror=()=>{introAssets[name]={img,ok:false,w:0,h:0};console.warn('Não foi possível carregar o recurso da abertura:',name,img.src);resolve(false);};
+  img.src=INTRO_ASSET_ROOT+encodeURIComponent(INTRO_ASSET_FILES[name]);
+ });
+}
+async function loadIntroAssets(){
+ const names=Object.keys(INTRO_ASSET_FILES),results=await Promise.all(names.map(loadIntroAsset));
+ await Promise.all([loadYugiPortrait(),loadKaibaImage(),loadKaibaPortrait()]);
+ const loaded=results.filter(Boolean).length,note=document.getElementById('introNote');
+ if(note)note.textContent='';
+ return loaded;
+}
+function cleanPlayerName(value){
+ return String(value??'').normalize('NFC').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,'').replace(/\s+/g,' ').trim().toLocaleUpperCase('pt-BR').slice(0,PLAYER_NAME_MAX);
+}
+function renderNameEntry(){
+ if(!nameEntryDisplay)return;
+ const chars=Array.from(nameEntryValue);
+ const before=chars.slice(0,nameEntryCaret).join('');
+ const after=chars.slice(nameEntryCaret).join('');
+ nameEntryDisplay.replaceChildren(document.createTextNode(before));
+ const caret=document.createElement('span');caret.className='name-caret';caret.textContent='▌';
+ nameEntryDisplay.append(caret,document.createTextNode(after));
+ renderNameEntrySelection();
+}
+function setNameEntryMessage(message){if(nameEntryFeedback)nameEntryFeedback.textContent=message||'';}
+function renderNameEntrySelection(){
+ if(!nameEntryOverlay||!nameEntryKeys)return;
+ nameEntryOverlay.querySelectorAll('.name-entry-key.is-selected,.name-entry-hit.is-selected').forEach(el=>el.classList.remove('is-selected'));
+ if(nameEntrySelectedAction>=0){
+  const action=NAME_ENTRY_ACTIONS[nameEntrySelectedAction];
+  const button=nameEntryOverlay.querySelector(`[data-name-action="${action}"]`);
+  if(button)button.classList.add('is-selected');
+  return;
+ }
+ const button=nameEntryKeys.querySelector(`[data-name-row="${nameEntrySelectedRow}"][data-name-col="${nameEntrySelectedCol}"]`);
+ if(button)button.classList.add('is-selected');
+}
+function setNameEntrySelection(row,col){
+ const safeRow=Math.max(0,Math.min(NAME_ENTRY_ROWS.length-1,Number(row)||0));
+ const maxCol=NAME_ENTRY_ROWS[safeRow].length-1;
+ nameEntrySelectedAction=-1;
+ nameEntrySelectedRow=safeRow;
+ nameEntrySelectedCol=Math.max(0,Math.min(maxCol,Number(col)||0));
+ renderNameEntrySelection();
+}
+function setNameEntryAction(index){
+ nameEntrySelectedAction=Math.max(0,Math.min(NAME_ENTRY_ACTIONS.length-1,index));
+ renderNameEntrySelection();
+}
+function nameEntryActionForColumn(col){
+ if(col<=1)return 0;
+ if(col<=3)return 1;
+ if(col<=6)return 2;
+ return 3;
+}
+function moveNameEntrySelection(direction){
+ if(nameEntrySelectedAction>=0){
+  if(direction==='left'){setNameEntryAction(nameEntrySelectedAction-1);return;}
+  if(direction==='right'){setNameEntryAction(nameEntrySelectedAction+1);return;}
+  if(direction==='up'){
+   const columns=[0,3,5,8];
+   setNameEntrySelection(NAME_ENTRY_ROWS.length-1,columns[nameEntrySelectedAction]);
+  }
+  return;
+ }
+ let row=nameEntrySelectedRow,col=nameEntrySelectedCol;
+ if(direction==='left')col--;
+ else if(direction==='right')col++;
+ else if(direction==='up')row--;
+ else if(direction==='down'){
+  if(row===NAME_ENTRY_ROWS.length-1){setNameEntryAction(nameEntryActionForColumn(col));return;}
+  row++;
+ }
+ setNameEntrySelection(row,col);
+}
+function insertNameCharacter(character){
+ const clean=String(character||'').normalize('NFC').toLocaleUpperCase('pt-BR');
+ if(!/^[A-ZÀ-Ÿ0-9 ]$/.test(clean))return;
+ const chars=Array.from(nameEntryValue);
+ if(chars.length>=PLAYER_NAME_MAX){setNameEntryMessage('MÁXIMO DE 8 CARACTERES');return;}
+ chars.splice(nameEntryCaret,0,clean);nameEntryValue=chars.join('');nameEntryCaret++;
+ setNameEntryMessage('');renderNameEntry();
+}
+function moveNameCaret(delta){nameEntryCaret=Math.max(0,Math.min(Array.from(nameEntryValue).length,nameEntryCaret+delta));renderNameEntry();}
+function deleteNameCharacter(){
+ const chars=Array.from(nameEntryValue);
+ if(nameEntryCaret<chars.length)chars.splice(nameEntryCaret,1);
+ else if(nameEntryCaret>0){chars.splice(nameEntryCaret-1,1);nameEntryCaret--;}
+ nameEntryValue=chars.join('');setNameEntryMessage('');renderNameEntry();
+}
+function runNameEntryAction(action){
+ if(action==='left')moveNameCaret(-1);
+ else if(action==='right')moveNameCaret(1);
+ else if(action==='delete')deleteNameCharacter();
+ else if(action==='confirm')confirmNameEntry();
+}
+function activateNameEntrySelection(){
+ if(nameEntrySelectedAction>=0){runNameEntryAction(NAME_ENTRY_ACTIONS[nameEntrySelectedAction]);return;}
+ const button=nameEntryKeys.querySelector(`[data-name-row="${nameEntrySelectedRow}"][data-name-col="${nameEntrySelectedCol}"]`);
+ if(button)insertNameCharacter(button.dataset.nameChar);
+}
+function openNameEntry(){
+ nameEntryValue='';nameEntryCaret=0;nameEntrySelectedRow=0;nameEntrySelectedCol=0;nameEntrySelectedAction=-1;
+ setNameEntryMessage('');renderNameEntry();renderNameEntrySelection();
+ introMainMenu.classList.remove('visible');nameEntryOverlay.classList.add('visible');introOverlay.parentElement.classList.add('name-entry-active');
+ playStageMusic('name');
+}
+function cancelNameEntry(){
+ nameEntryOverlay.classList.remove('visible');introOverlay.parentElement.classList.remove('name-entry-active');introMainMenu.classList.add('visible');
+ setNameEntryMessage('');updateSaveMenuState();
+ playStageMusic('menu');
+}
+function confirmNameEntry(){
+ const chosen=cleanPlayerName(nameEntryValue);
+ if(!chosen){setNameEntryMessage('ESCREVA SEU NOME ANTES DE CONFIRMAR');return;}
+ if(startNewGame(chosen))nameEntryOverlay.classList.remove('visible');
+}
+function handleNameEntryKeydown(event){
+ if(!nameEntryOverlay.classList.contains('visible'))return false;
+ const key=event.key;
+ const lower=key.toLowerCase();
+ const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+ if(directions[key]||directions[lower]){event.preventDefault();moveNameEntrySelection(directions[key]||directions[lower]);return true;}
+ if(lower==='x'){event.preventDefault();if(!event.repeat)activateNameEntrySelection();return true;}
+ if(lower==='z'){event.preventDefault();if(!event.repeat)deleteNameCharacter();return true;}
+ if(key==='Enter'){event.preventDefault();if(!event.repeat)confirmNameEntry();return true;}
+ if(key==='Escape'){event.preventDefault();cancelNameEntry();return true;}
+ if(key==='Backspace'||key==='Delete'){event.preventDefault();if(!event.repeat)deleteNameCharacter();return true;}
+ if(key==='Home'){event.preventDefault();nameEntryCaret=0;renderNameEntry();return true;}
+ if(key==='End'){event.preventDefault();nameEntryCaret=Array.from(nameEntryValue).length;renderNameEntry();return true;}
+ if(key===' '){event.preventDefault();insertNameCharacter(' ');return true;}
+ if(key.length===1&&/^[A-Za-zÀ-ÿ0-9]$/.test(key)){event.preventDefault();insertNameCharacter(key);return true;}
+ return true;
+}
+function setupNameEntryKeyboard(){
+ if(!nameEntryKeys||nameEntryKeys.dataset.ready==='1')return;
+ NAME_ENTRY_ROWS.forEach((row,rowIndex)=>Array.from(row).forEach((letter,columnIndex)=>{
+  const button=document.createElement('button');button.type='button';button.className='name-entry-key';button.dataset.nameChar=letter;
+  button.dataset.nameRow=String(rowIndex);button.dataset.nameCol=String(columnIndex);
+  button.setAttribute('aria-label','Inserir '+letter);button.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown ArrowLeft ArrowRight X');
+  button.style.gridRow=String(rowIndex+1);button.style.gridColumn=String(columnIndex+1);
+  button.addEventListener('click',()=>{setNameEntrySelection(rowIndex,columnIndex);insertNameCharacter(letter);});
+  nameEntryKeys.appendChild(button);
+ }));
+ nameEntryOverlay.querySelectorAll('[data-name-action]').forEach(button=>button.addEventListener('click',()=>{
+  const action=button.dataset.nameAction;
+  const index=NAME_ENTRY_ACTIONS.indexOf(action);
+  if(index>=0){setNameEntryAction(index);runNameEntryAction(action);}
+  else if(action==='home'){nameEntryCaret=0;renderNameEntry();}
+  else if(action==='end'){nameEntryCaret=Array.from(nameEntryValue).length;renderNameEntry();}
+ }));
+ nameEntryKeys.dataset.ready='1';renderNameEntry();setNameEntrySelection(0,0);
+}
+setupNameEntryKeyboard();
+function validSave(data){
+ return !!data && data.game==='the-sacred-cards' && data.version===1 &&
+  (data.scene==='room'||data.scene==='outside') &&
+  (data.playerName===undefined||(typeof data.playerName==='string'&&data.playerName.length<=PLAYER_NAME_MAX)) &&
+  (data.gameClock===undefined||(data.gameClock&&Number.isInteger(data.gameClock.minutes)&&data.gameClock.minutes>=0&&data.gameClock.minutes<1440&&Number.isInteger(data.gameClock.day)&&data.gameClock.day>=1&&data.gameClock.day<=99999)) &&
+  data.player && Number.isFinite(data.player.xRatio) && Number.isFinite(data.player.yRatio) &&
+  data.player.xRatio>=0 && data.player.xRatio<=1 && data.player.yRatio>=0 && data.player.yRatio<=1 &&
+  ['up','down','left','right'].includes(data.player.dir);
+}
+function readSave(){
+ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const parsed=JSON.parse(raw);if(validSave(parsed)){memorySaveCache=parsed;return parsed;}}}catch(err){console.warn('Armazenamento local indisponível; usando o save em memória:',err);}
+ return validSave(memorySaveCache)?memorySaveCache:null;
+}
+function writeSave(data){
+ memorySaveCache=data;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));return true;}
+ catch(err){console.warn('Não foi possível gravar no armazenamento local:',err);return false;}
+}
+function buildSave(){
+ const cleanDialog=dialog?{title:String(dialog.title||'').slice(0,100),lines:(Array.isArray(dialog.lines)?dialog.lines:[]).slice(0,20).map(x=>String(x).slice(0,500)),index:Math.max(0,Number(dialog.index)||0)}:null;
+ return {game:'the-sacred-cards',version:1,savedAt:new Date().toISOString(),scene:currentScene,playerName:cleanPlayerName(playerName),
+  player:{xRatio:W?clampIntro(player.x/W,0,1):.5,yRatio:H?clampIntro(player.y/H,0,1):.54,dir:player.dir,walk:Number(player.walk)||0},
+  roomReturn:{xRatio:W?clampIntro(roomReturn.x/W,0,1):.5,yRatio:H?clampIntro(roomReturn.y/H,0,1):.54},dialog:cleanDialog,
+  gameClock:{minutes:gameClockMinutes,day:gameClockDay}};
+}
+function saveGame(force=false){
+ if(!hasStartedGame||!W||!H)return false;
+ const data=buildSave();
+ const snapshot=JSON.stringify({scene:data.scene,playerName:data.playerName,player:data.player,roomReturn:data.roomReturn,dialog:data.dialog,gameClock:data.gameClock});
+ if(!force&&snapshot===lastSaveSnapshot)return true;
+ writeSave(data);lastSaveSnapshot=snapshot;updateSaveMenuState();
+ if(saveStatus)saveStatus.textContent='SAVE AUTOMÁTICO ATUALIZADO · '+new Date(data.savedAt).toLocaleString('pt-BR');
+ return true;
+}
+function renderMainMenuSelection(){
+ if(continueGameButton?.disabled&&mainMenuSelectedIndex===1)mainMenuSelectedIndex=0;
+ [newGameButton,continueGameButton].forEach((button,index)=>{
+  const selected=index===mainMenuSelectedIndex&&!button.disabled;
+  button.classList.toggle('menu-selected',selected);
+  button.setAttribute('aria-current',selected?'true':'false');
+ });
+}
+function moveMainMenuSelection(delta){
+ if(continueGameButton.disabled){mainMenuSelectedIndex=0;renderMainMenuSelection();return;}
+ mainMenuSelectedIndex=(mainMenuSelectedIndex+delta+2)%2;
+ renderMainMenuSelection();
+}
+function activateMainMenuSelection(){
+ renderMainMenuSelection();
+ if(mainMenuSelectedIndex===1){if(!continueGameButton.disabled)continueGame();}
+ else openNameEntry();
+}
+function updateSaveMenuState(){
+ const available=!!readSave();
+ if(continueGameButton){continueGameButton.disabled=!available;continueGameButton.setAttribute('aria-disabled',String(!available));}
+ if(continueHint)continueHint.textContent=available?'PROGRESSO SALVO ENCONTRADO · CONTINUE PARA RETOMAR':'CONTINUE FICA DISPONÍVEL APÓS O PRIMEIRO SAVE';
+ if(exportSaveButton)exportSaveButton.disabled=!available;
+ if(typeof renderMainMenuSelection==='function')renderMainMenuSelection();
+}
+function downloadSaveFile(data=readSave()){
+ if(!validSave(data)){if(saveStatus)saveStatus.textContent='Ainda não existe um progresso válido para exportar.';return false;}
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='YU-GI-OH_Monstro_de_Duelo_Save.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ if(saveStatus)saveStatus.textContent='Arquivo YU-GI-OH_Monstro_de_Duelo_Save.json preparado para guardar.';
+ return true;
+}
+function applySave(data){
+ if(!validSave(data))return false;
+ playerName=cleanPlayerName(data.playerName||'JOGADOR');
+ gameClockMinutes=Number.isInteger(data.gameClock?.minutes)?data.gameClock.minutes:GAME_CLOCK_START;
+ gameClockDay=Number.isInteger(data.gameClock?.day)&&data.gameClock.day>0?data.gameClock.day:1;
+ currentScene=data.scene;player.x=clampIntro(data.player.xRatio*W,0,W);player.y=clampIntro(data.player.yRatio*H,0,H);player.dir=data.player.dir;player.walk=Number(data.player.walk)||0;player.moving=false;
+ if(currentScene==='room'&&!isRoomPositionWalkable(player.x,player.y)){const spawn=findRoomSpawn();player.x=spawn.x;player.y=spawn.y;player.dir='down';}
+ roomReturn={x:clampIntro((data.roomReturn?.xRatio??.84)*W,0,W),y:clampIntro((data.roomReturn?.yRatio??.68)*H,0,H)};
+ if(!isRoomPositionWalkable(roomReturn.x,roomReturn.y)){const spawn=findRoomSpawn();roomReturn={x:spawn.x,y:spawn.y};}
+ if(data.dialog&&Array.isArray(data.dialog.lines)&&data.dialog.lines.length){dialog={title:String(data.dialog.title||'').slice(0,100),lines:data.dialog.lines.slice(0,20).map(x=>String(x).slice(0,500)),index:Math.min(Math.max(0,Number(data.dialog.index)||0),data.dialog.lines.length-1)};}else dialog=null;
+ hasStartedGame=true;keys.clear();updateLocationLabel();
+ playStageMusic(currentScene==='room'?'room':'outside');
+ const returnButton=document.getElementById('returnRoom');if(returnButton)returnButton.style.display=currentScene==='outside'?'inline-block':'none';
+ lastSaveSnapshot=JSON.stringify({scene:data.scene,playerName:data.playerName||playerName,player:data.player,roomReturn:data.roomReturn,dialog:data.dialog||null,gameClock:{minutes:gameClockMinutes,day:gameClockDay}});
+ refreshGameClockDisplay();saveGame(true);return true;
+}
+function startNewGame(chosenName){
+ if(readSave()&&!confirm('Começar um NOVO JOGO? O progresso anterior será substituído.'))return false;
+ playerName=cleanPlayerName(chosenName)||'JOGADOR';
+ gameClockMinutes=GAME_CLOCK_START;gameClockDay=1;
+ // O clique em OK confirma o nome e também libera o áudio bloqueado pelo navegador.
+ unlockIntroAudioFromGesture();
+ finishIntro();hasStartedGame=true;refreshGameClockDisplay();currentScene='room';const spawn=findRoomSpawn();player.x=spawn.x;player.y=spawn.y;player.dir='down';player.walk=0;player.moving=false;roomReturn={x:spawn.x,y:spawn.y};dialog=null;keys.clear();updateLocationLabel();
+ saveGame(true);
+ // Entrega um arquivo inicial ao jogador; o botão BAIXAR SAVE ATUALIZADO exporta versões posteriores.
+ downloadSaveFile();
+ return true;
+}
+function continueGame(){
+ const data=readSave();if(!data){updateSaveMenuState();return;}
+ unlockIntroAudioFromGesture();finishIntro();applySave(data);
+ if(saveStatus)saveStatus.textContent='PROGRESSO CARREGADO · '+(data.savedAt?new Date(data.savedAt).toLocaleString('pt-BR'):'SAVE IMPORTADO');
+}
+function importSaveFile(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||''));
+   if(!validSave(data))throw new Error('Formato de save inválido.');
+   writeSave(data);lastSaveSnapshot='';updateSaveMenuState();
+   if(hasStartedGame){applySave(data);}
+   if(saveStatus)saveStatus.textContent='SAVE IMPORTADO COM SUCESSO · '+file.name;
+  }catch(err){if(saveStatus)saveStatus.textContent='Não foi possível importar: arquivo inválido.';console.error(err);}
+  importSaveInput.value='';
+ };
+ reader.onerror=()=>{if(saveStatus)saveStatus.textContent='Falha ao ler o arquivo de save.';importSaveInput.value='';};
+ reader.readAsText(file);
+}
+updateSaveMenuState();
+mainMenuSelectedIndex=0;renderMainMenuSelection();
+function startIntro(){
+ stopOpeningMusic(true);
+ introYugiVoice.pause();try{introYugiVoice.currentTime=0;}catch(err){}
+ stopKaibaVoice();
+ introPlaying=true;introAwaitStart=false;introTime=0;lastIntroPhase=-1;
+ introTitleImage.classList.remove('visible');introStartPrompt.classList.remove('visible');introMainMenu.classList.remove('visible');nameEntryOverlay.classList.remove('visible');introOverlay.parentElement.classList.remove('name-entry-active');
+ introYugiStack.classList.remove('visible');introKaibaStack.classList.remove('visible');
+ currentScene='room';{const safeSpawn=findRoomSpawn();player.x=safeSpawn.x;player.y=safeSpawn.y;}player.dir='down';player.moving=false;keys.clear();
+ updateLocationLabel();introOverlay.classList.remove('hidden');
+ introAudioEnabled=true;
+ skipIntroButton.textContent='PULAR ABERTURA';skipIntroButton.hidden=false;introSoundButton.textContent='♪ SOM: LIGADO';
+ introCaption.textContent='';
+ startIntroSound();
+}
+function skipIntroToStart(){
+ if(!introPlaying)return;
+ // Pular a abertura leva à capa final e aguarda Enter, sem iniciar o jogo automaticamente.
+ stopYugiVoice();stopKaibaVoice();
+ introTime=INTRO_START_PROMPT;
+ introAwaitStart=true;
+ lastIntroPhase=7;
+ introYugiStack.classList.remove('visible');
+ introKaibaStack.classList.remove('visible');
+ introTitleImage.classList.add('visible');
+ introStartPrompt.classList.remove('visible');
+ introMainMenu.classList.add('visible');
+ mainMenuSelectedIndex=0;
+ updateSaveMenuState();
+ skipIntroButton.hidden=true;
+ introCaption.textContent='';
+ playStageMusic('menu');
+ keys.clear();
+}
+function finishIntro(){
+ if(!introPlaying)return;
+ introYugiVoice.pause();try{introYugiVoice.currentTime=0;}catch(err){}
+ stopKaibaVoice();
+ introPlaying=false;introAwaitStart=false;introOverlay.classList.add('hidden');introTitleImage.classList.remove('visible');introStartPrompt.classList.remove('visible');introMainMenu.classList.remove('visible');nameEntryOverlay.classList.remove('visible');introOverlay.parentElement.classList.remove('name-entry-active');introYugiStack.classList.remove('visible');introKaibaStack.classList.remove('visible');keys.clear();
+ currentScene='room';{const safeSpawn=findRoomSpawn();player.x=safeSpawn.x;player.y=safeSpawn.y;}player.dir='down';player.moving=false;
+ // Encerra apenas a música/voz da abertura; mantém a opção de áudio ligada.
+ if(introAudioTimer){clearInterval(introAudioTimer);introAudioTimer=null;}stopYugiVoice();
+ introSoundButton.textContent=introAudioEnabled?'♪ SOM: LIGADO':'♪ SOM: DESLIGADO';
+ updateLocationLabel();
+ playStageMusic('room');
+}
+function updateIntro(dt){
+ // Não avance para a cena seguinte enquanto a fala de Kaiba ainda estiver tocando.
+ // O relógio cinematográfico fica no último instante da cena; assim o áudio não é cortado
+ // por um tempo fixo caso o MP3 demore mais para carregar ou tenha duração maior.
+ let nextIntroTime=introTime+dt*1000;
+ const kaibaSceneActive=introTime>=5200&&introTime<8500;
+ const kaibaVoiceStillPlaying=!!(introAudioEnabled&&introKaibaVoice&&!introKaibaVoice.paused&&!introKaibaVoice.ended&&!introKaibaVoice.error);
+ if(kaibaSceneActive&&nextIntroTime>=8500&&kaibaVoiceStillPlaying){
+  nextIntroTime=8499.9;
+ }
+ const wasAwaitingStart=introAwaitStart;
+ introTime=Math.min(INTRO_LENGTH,nextIntroTime);
+ introAwaitStart=introTime>=INTRO_START_PROMPT;
+ if(introAwaitStart&&!wasAwaitingStart)playStageMusic('menu');
+ // Primeiro Yugi fala; em seguida Kaiba aparece com seu retrato e sua ordem de ataque.
+ introYugiStack.classList.toggle('visible',introTime>=800&&introTime<5200);
+ introKaibaStack.classList.toggle('visible',introTime>=5200&&introTime<8500);
+ // Kaiba → ataque do Mago → Dragão aparece → contra-ataque → cartas → PRESS START.
+ const phase=introTime<800?0:introTime<5200?1:introTime<8500?2:introTime<10000?3:introTime<11000?4:introTime<12300?5:introTime<13800?6:7;
+ if(phase!==lastIntroPhase){
+  if(phase===1&&introAudioEnabled)playYugiVoice();
+  if(phase!==1)stopYugiVoice();
+  if(phase===2&&introAudioEnabled)playKaibaVoice();
+  if(phase!==2)stopKaibaVoice();
+  if(lastIntroPhase>=0&&introAudioEnabled)playIntroHit(phase===5?180:phase===7?880:phase===3?330:phase===2?494:587,phase===5?.28:.12);
+  lastIntroPhase=phase;
+ }
+ introCaption.textContent='';
+ skipIntroButton.hidden=introAwaitStart;
+}
+function introRect(x,y,w,h,color){introCtx.fillStyle=color;introCtx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function introPoly(points,color){introCtx.fillStyle=color;introCtx.beginPath();introCtx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)introCtx.lineTo(points[i][0],points[i][1]);introCtx.closePath();introCtx.fill();}
+function introText(text,x,y,size,color='#f6d365',align='center'){
+ introCtx.font=`bold ${size}px monospace`;introCtx.textAlign=align;introCtx.textBaseline='middle';
+ introCtx.fillStyle='#050812';introCtx.fillText(text,x+1,y+1);introCtx.fillStyle=color;introCtx.fillText(text,x,y);
+}
+function introSparkles(t,count=18,palette=['#f6d365','#fff0bc','#87c9e8']){
+ for(let i=0;i<count;i++){
+  const x=(i*53+Math.floor(t*(.018+(i%3)*.009)))%240;
+  const y=(i*31+Math.floor(t*(.012+(i%4)*.004)))%145;
+  introRect(x,y,i%6===0?2:1,i%5===0?2:1,palette[i%palette.length]);
+ }
+}
+function drawIntroArena(t){
+ const c=introCtx;c.fillStyle='#081225';c.fillRect(0,0,240,160);
+ introRect(0,10,240,78,'#142544');introRect(0,88,240,34,'#1c2940');introRect(0,122,240,38,'#111827');
+ // Ruínas ao fundo, em camadas simples de pixel art.
+ introPoly([[0,91],[18,69],[32,77],[48,56],[64,78],[83,65],[104,88],[128,70],[149,88],[176,60],[194,81],[215,64],[240,84],[240,124],[0,124]],'#202c45');
+ introRect(16,57,8,35,'#303a50');introRect(12,53,16,7,'#303a50');introRect(204,53,9,39,'#303a50');introRect(199,49,19,7,'#303a50');
+ for(let i=0;i<7;i++){const x=(i*41+Math.floor(t*.009))%250;introRect(x,18+(i%3)*13,13,1,'#40516a');}
+ // Arena quadriculada em perspectiva.
+ introPoly([[0,111],[120,91],[240,111],[240,160],[0,160]],'#26334a');
+ introPoly([[0,126],[120,103],[240,126],[240,160],[0,160]],'#1a263a');
+ for(let i=0;i<6;i++){const y=118+i*8;introCtx.strokeStyle='#46556a';introCtx.lineWidth=1;introCtx.beginPath();introCtx.moveTo(0,y);introCtx.lineTo(240,y);introCtx.stroke();}
+ for(let i=-3;i<7;i++){introCtx.strokeStyle='#394a61';introCtx.beginPath();introCtx.moveTo(120+i*27,104);introCtx.lineTo(120+i*53,160);introCtx.stroke();}
+ introSparkles(t,17,['#7a8da8','#d0ae67','#526b91']);
+}
+function drawImageFit(name,x,y,maxW,maxH,alpha=1){
+ const a=introAssets[name];if(!a||!a.ok||!a.img)return false;
+ const scale=Math.min(maxW/a.w,maxH/a.h),w=a.w*scale,h=a.h*scale;
+ introCtx.save();introCtx.globalAlpha=alpha;introCtx.imageSmoothingEnabled=false;
+ introCtx.drawImage(a.img,Math.round(x+(maxW-w)/2),Math.round(y+(maxH-h)/2),Math.round(w),Math.round(h));introCtx.restore();return true;
+}
+function stripInfo(name){
+ const a=introAssets[name];if(!a||!a.ok||!a.img.naturalWidth)return null;
+ // As folhas de ataque fornecidas são tiras horizontais; a razão largura/altura indica a quantidade de quadros.
+ const frames=Math.max(1,Math.round(a.w/a.h));
+ return {asset:a,frames,frameW:a.w/frames,frameH:a.h};
+}
+function drawStripFrame(name,elapsed,x,y,maxW,maxH,frameMs=115,loop=true,alpha=1,freezeLast=false){
+ const info=stripInfo(name);if(!info)return false;
+ const {asset,frames,frameW,frameH}=info;
+ let frame=Math.floor(Math.max(0,elapsed)/frameMs);
+ if(loop)frame%=frames;else frame=freezeLast?Math.min(frames-1,frame):Math.min(frames-1,frame);
+ const scale=Math.min(maxW/frameW,maxH/frameH),dw=frameW*scale,dh=frameH*scale;
+ introCtx.save();introCtx.globalAlpha=alpha;introCtx.imageSmoothingEnabled=false;
+ introCtx.drawImage(asset.img,Math.floor(frame*frameW),0,Math.ceil(frameW),frameH,Math.round(x+(maxW-dw)/2),Math.round(y+(maxH-dh)/2),Math.round(dw),Math.round(dh));
+ introCtx.restore();return {frame,frames,duration:frames*frameMs};
+}
+function drawYugi(t){
+ const a=introAssets.yugi;
+ if(a&&a.ok){
+  const bob=Math.sin(t*.008)*1.2;
+  drawImageFit('yugi',88,23+bob,64,72,1);
+  introRect(96,99,48,2,'rgba(0,0,0,.42)');
+ }else{
+  introPoly([[91,104],[94,65],[104,53],[136,53],[146,69],[149,104]],'#12152a');
+  introPoly([[99,60],[104,40],[120,34],[137,43],[140,64]],'#271a39');
+  introText('YUGI',120,116,7,'#f6d365');
+ }
+}
+function drawKaibaScene(t){
+ drawIntroArena(t);
+ // Kaiba aparece ao centro, separado do retrato menor que acompanha a fala.
+ const bob=Math.sin(t*.006)*1.2;
+ drawImageFit('kaiba',78,9+bob,84,88,1);
+ introCtx.save();introCtx.globalAlpha=.22+Math.sin(t*.012)*.07;introCtx.strokeStyle='#73dfff';introCtx.lineWidth=1;
+ introCtx.beginPath();introCtx.ellipse(120,99,39,7,0,0,Math.PI*2);introCtx.stroke();introCtx.restore();
+ introSparkles(t,8,['#d5e8f5','#78c9e8','#d7b96c']);
+}
+function drawMageScene(t){
+ drawIntroArena(t);
+ // O Mago Negro surge à esquerda e dispara o ataque contra o Dragão.
+ const frame=drawStripFrame('mage',t,30,29,104,100,95,false,1,true);
+ drawStripFrame('dragonAttack',0,153,52,70,70,120,false,1,true);
+ const progress=clampIntro((t-160)/1050,0,1);
+ const sx=111+progress*68,sy=78-Math.sin(progress*Math.PI)*19;
+ if(t>140){
+  introCtx.save();introCtx.strokeStyle='#f6d365';introCtx.lineWidth=3;introCtx.shadowColor='#a98aff';introCtx.shadowBlur=9;
+  introCtx.beginPath();introCtx.moveTo(105,80);introCtx.lineTo(sx,sy);introCtx.stroke();introCtx.restore();
+  for(let i=0;i<10;i++){const q=(i/10+progress)%1;introRect(105+q*73,80-Math.sin(q*Math.PI)*20,2,2,i%2?'#fff2c0':'#b9a0ff');}
+ }
+ if(frame&&frame.frame===frame.frames-1)introRect(0,0,240,160,'rgba(255,232,160,.06)');
+}
+function drawDragonAttackScene(t){
+ drawIntroArena(t);drawYugi(0);
+ drawStripFrame('mage',999999,60,35,77,78,105,false,.78,true);
+ const elapsed=t-7000;
+ const shift=Math.min(18,Math.max(0,elapsed*.012));
+ drawStripFrame('dragonAttack',elapsed,126-shift,30,105,105,105,true,1);
+ // Contra-ataque: raio azul avança do dragão na direção do Mago.
+ const travel=Math.min(1,Math.max(0,(elapsed-650)/2300));
+ if(elapsed>500){
+  introCtx.save();introCtx.strokeStyle='#8be4ff';introCtx.lineWidth=4;introCtx.shadowColor='#3b9ee8';introCtx.shadowBlur=10;
+  introCtx.beginPath();introCtx.moveTo(142,80);introCtx.lineTo(142-travel*104,80+Math.sin(elapsed*.018)*5);introCtx.stroke();introCtx.restore();
+  for(let i=0;i<14;i++){const q=(i/14+travel)%1;introRect(142-q*104,76+Math.sin(q*10+elapsed*.01)*6,2,2,i%2?'#dffaff':'#6cc9ff');}
+ }
+ if(elapsed>2800){const flash=Math.max(0,1-(elapsed-2800)/230);introRect(0,0,240,160,`rgba(220,246,255,${flash*.42})`);}
+}
+function drawDragonRevealScene(t){
+ drawIntroArena(t);
+ drawStripFrame('dragonAttack',t,83,29,112,105,115,true,1);
+ const glow=.10+((Math.sin(t*.012)+1)*.06);
+ introCtx.save();introCtx.globalAlpha=glow;introCtx.fillStyle='#72d9ff';introCtx.beginPath();introCtx.ellipse(139,86,61,43,0,0,Math.PI*2);introCtx.fill();introCtx.restore();
+}
+function drawDragonCounterScene(t){
+ drawIntroArena(t);
+ drawStripFrame('mage',999999,12,42,74,76,105,false,.88,true);
+ const elapsed=t;
+ drawStripFrame('dragonAttack',elapsed,124,27,105,105,92,true,1);
+ // O raio do Dragão atravessa a tela em direção ao Mago Negro.
+ const travel=Math.min(1,Math.max(0,(elapsed-90)/930));
+ if(elapsed>70){
+  introCtx.save();introCtx.strokeStyle='#a7efff';introCtx.lineWidth=4;introCtx.shadowColor='#45b9ff';introCtx.shadowBlur=12;
+  introCtx.beginPath();introCtx.moveTo(137,79);introCtx.lineTo(137-travel*112,79+Math.sin(elapsed*.025)*4);introCtx.stroke();introCtx.restore();
+  for(let i=0;i<13;i++){const q=(i/13+travel)%1;introRect(137-q*112,75+Math.sin(q*11+elapsed*.01)*6,2,2,i%2?'#e8fbff':'#6cc9ff');}
+ }
+ if(elapsed>920){const flash=Math.max(0,1-(elapsed-920)/230);introRect(0,0,240,160,`rgba(220,246,255,${flash*.5})`);}
+}
+function drawCardsScene(t){
+ const c=introCtx;c.fillStyle='#07101e';c.fillRect(0,0,240,160);
+ introRect(0,0,240,160,'#101b32');
+ for(let i=0;i<28;i++){
+  const x=(i*47+Math.floor(t*.05))%240,y=(i*31+Math.floor(t*.017))%160;
+  introRect(x,y,1+(i%5===0?1:0),1,i%3===0?'#f6d365':'#607da1');
+ }
+ const a=introAssets.cards;
+ if(a&&a.ok&&a.img&&a.w>0&&a.h>0){
+  // A parte com as cartas ocupa a maior parte da folha; a área verde vazia à direita é ignorada.
+  const sourceW=Math.max(1,Math.floor(a.w*.74));
+  const targetH=112,scale=targetH/a.h,drawW=sourceW*scale,drawH=a.h*scale;
+  const travel=Math.max(0,drawW-236),progress=clampIntro(t/1420,0,1);
+  const offset=travel*progress;
+  introCtx.save();introCtx.beginPath();introCtx.rect(2,25,236,112);introCtx.clip();
+  introCtx.imageSmoothingEnabled=false;
+  introCtx.drawImage(a.img,0,0,sourceW,a.h,2-offset,25,drawW,drawH);
+  introCtx.restore();
+ }else{
+  // Reserva visual caso o arquivo de cartas não carregue.
+  for(let i=0;i<6;i++){
+   const x=10+i*39+Math.sin(t*.012+i)*5,y=48+(i%2)*14;
+   introRect(x,y,31,47,'#c9ab62');introRect(x+3,y+3,25,41,'#17263e');
+   introRect(x+8,y+9,15,17,i%2?'#8ac8d9':'#c58b52');
+  }
+ }
+}
+function drawVictoryScene(t){
+ drawIntroArena(t);drawYugi(t);
+ drawStripFrame('mage',999999,72,30,91,94,105,false,.95,true);
+ introPoly([[0,127],[240,127],[240,160],[0,160]],'rgba(5,9,20,.78)');
+ for(let i=0;i<20;i++){const x=(i*43+Math.floor(t*.025))%240,y=(i*29+Math.floor(t*.01))%125;introRect(x,y,2,2,i%2?'#f6d365':'#b9a0ff');}
+}
+function drawTitleScene(t){
+ introCtx.fillStyle='#070d1b';introCtx.fillRect(0,0,240,160);
+ introRect(0,12,240,136,'#101b38');
+ for(let i=0;i<42;i++){const x=(i*47+17)%240,y=17+(i*31)%124;introRect(x,y,1+(i%8===0?1:0),1,i%4===0?'#f6d365':'#556784');}
+ // Yugi e Mago aparecem como lembrança da vitória atrás do logotipo.
+ drawImageFit('yugi',10,54,42,61,.38);
+ drawStripFrame('mage',999999,180,48,44,65,105,false,.25,true);
+ introRect(20,43,200,65,'#c98a1e');introRect(23,46,194,59,'#101b38');introRect(27,50,186,51,'#2c1d45');
+ introText('YU-GI-OH!',120,68,19,'#f6d365');introText('MONSTRO DE DUELO',120,89,8,'#f8fafc');
+ introRect(48,104,144,1,'#c98a1e');
+ if(Math.floor(performance.now()/430)%2===0)introText('▶ PRESS START',120,126,9,'#fff0c1');
+ introText('PRESSIONE ENTER',120,143,5,'#bbc7da');
+}
+function drawIntroBackground(){
+ const t=introTime,c=introCtx;c.imageSmoothingEnabled=false;c.clearRect(0,0,240,160);
+ const showFinalCover=t>=13800;introTitleImage.classList.toggle('visible',showFinalCover);introStartPrompt.classList.remove('visible');introMainMenu.classList.toggle('visible',introAwaitStart);
+ if(t<800){
+  drawIntroArena(t);drawYugi(t);
+ }else if(t<5200){drawIntroArena(t);drawYugi(t);}
+ else if(t<8500)drawKaibaScene(t-5200);
+ else if(t<10000)drawMageScene(t-8500);
+ else if(t<11000)drawDragonRevealScene(t-10000);
+ else if(t<12300)drawDragonCounterScene(t-11000);
+ else if(t<13800)drawCardsScene(t-12300);
+ else drawTitleScene(t-13800);
+ const cuts=[800,5200,8500,10000,11000,12300,13800];
+ for(const b of cuts){const f=Math.max(0,1-Math.abs(t-b)/90);if(f>0){introRect(0,0,240,160,`rgba(248,250,252,${f*.7})`);break;}}
+ // Moldura discreta e scanlines em resolução nativa do GBA.
+ introRect(0,0,240,5,'#03060d');introRect(0,155,240,5,'#03060d');
+ for(let y=7;y<154;y+=4)introRect(0,y,240,1,'rgba(0,0,0,.13)');
+ introCtx.strokeStyle='#a78343';introCtx.lineWidth=1;introCtx.strokeRect(.5,5.5,239,149);
+}
+function stopOpeningMusic(reset=false){
+ if(!openingMusicAudio)return;
+ try{openingMusicAudio.pause();if(reset)openingMusicAudio.currentTime=0;}catch(err){}
+ if(currentMusicStage==='opening')currentMusicStage='';
+}
+function playOpeningMusic(){
+ if(!introAudioEnabled||!openingMusicAudio||openingMusicAudio.ended)return;
+ currentMusicStage='opening';
+ stageMusicAudio.pause();
+ openingMusicAudio.volume=introMasterVolume;
+ if(openingMusicAudio.paused){
+  const playback=openingMusicAudio.play();
+  if(playback&&typeof playback.catch==='function')playback.catch(err=>console.warn('A música da abertura não pôde ser reproduzida. Clique no jogo para liberar o áudio e confira a conexão:',err));
+ }
+}
+function playStageMusic(stage,force=false){
+ const url=STAGE_MUSIC_URLS[stage];
+ if(!url)return;
+ stopOpeningMusic(true);
+ const sameTrack=currentMusicStage===stage&&stageMusicAudio.getAttribute('src')===url;
+ currentMusicStage=stage;
+ if(!sameTrack){
+  stageMusicAudio.pause();stageMusicAudio.src=url;stageMusicAudio.load();
+ }
+ stageMusicAudio.loop=true;
+ stageMusicAudio.volume=introAudioEnabled?introMasterVolume:0;
+ if(introAudioEnabled&&(!sameTrack||force||stageMusicAudio.paused)){
+  const playback=stageMusicAudio.play();
+  if(playback&&typeof playback.catch==='function')playback.catch(err=>console.warn('A música da etapa '+stage+' não pôde ser reproduzida. Confira a conexão:',err));
+ }
+}
+function resumeCurrentBackgroundMusic(){
+ if(!introAudioEnabled)return;
+ if(nameEntryOverlay&&nameEntryOverlay.classList.contains('visible')){playStageMusic('name',true);return;}
+ if(introPlaying){
+  if(introAwaitStart)playStageMusic('menu',true);
+  else playOpeningMusic();
+  return;
+ }
+ if(hasStartedGame)playStageMusic(currentScene==='room'?'room':'outside',true);
+ else playStageMusic('menu',true);
+}
+function applyIntroVolume(){
+ introMasterVolume=clampIntro(Number(introVolumeSlider.value)/100,0,1);
+ introYugiVoice.volume=introMasterVolume;
+ introKaibaVoice.volume=introMasterVolume;
+ stageMusicAudio.volume=introAudioEnabled?introMasterVolume:0;
+ if(openingMusicAudio)openingMusicAudio.volume=introAudioEnabled?introMasterVolume:0;
+ const label=`${Math.round(introMasterVolume*100)}%`;
+ introVolumeValue.textContent=label;
+ introVolumeSlider.setAttribute('aria-valuetext',label);
+}
+function changeIntroVolume(delta){
+ introVolumeSlider.value=String(clampIntro(Number(introVolumeSlider.value)+delta,0,100));
+ applyIntroVolume();
+}
+introVolumeSlider.addEventListener('input',applyIntroVolume);
+introVolumeDownButton.addEventListener('click',()=>changeIntroVolume(-10));
+introVolumeUpButton.addEventListener('click',()=>changeIntroVolume(10));
+applyIntroVolume();
+
+function playIntroTone(freq,duration=.12,type='square',volume=.025){
+ if(!introAudioContext||introAudioContext.state==='closed')return;
+ const scaledVolume=volume*introMasterVolume;if(scaledVolume<=0)return;
+ const osc=introAudioContext.createOscillator(),gain=introAudioContext.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(freq,introAudioContext.currentTime);
+ gain.gain.setValueAtTime(scaledVolume,introAudioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,introAudioContext.currentTime+duration);
+ osc.connect(gain);gain.connect(introAudioContext.destination);osc.start();osc.stop(introAudioContext.currentTime+duration);
+}
+function playIntroHit(freq=440,duration=.12){playIntroTone(freq,duration,'triangle',.045);playIntroTone(freq*2,duration*.55,'square',.018);}
+function startIntroSound(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(AudioCtx){
+  if(!introAudioContext)introAudioContext=new AudioCtx();
+  try{const resumed=introAudioContext.resume();if(resumed&&typeof resumed.catch==='function')resumed.catch(()=>{});}catch(err){}
+ }
+ introAudioEnabled=true;
+ if(introPlaying){if(introAwaitStart)playStageMusic('menu',true);else playOpeningMusic();}
+ else resumeCurrentBackgroundMusic();
+ introSoundButton.textContent='♪ SOM: LIGADO';
+ introSoundButton.title='O som está ligado. Se o navegador bloquear a reprodução automática, pressione uma tecla ou clique no jogo.';
+}
+function unlockIntroAudioFromGesture(event){
+ if(!introAudioEnabled)return;
+ // O botão de som possui seu próprio handler; os demais gestos liberam o áudio no navegador.
+ if(event&&event.type==='pointerdown'&&(event.target===introSoundButton||introSoundButton.contains(event.target)))return;
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(AudioCtx){
+  if(!introAudioContext)introAudioContext=new AudioCtx();
+  if(introAudioContext.state!=='running'){
+   try{const resumed=introAudioContext.resume();if(resumed&&typeof resumed.catch==='function')resumed.catch(()=>{});}catch(err){}
+  }
+ }
+ resumeCurrentBackgroundMusic();
+ if(introPlaying)resumeCurrentIntroVoice();
+}
+function playYugiVoice(){
+ if(!introAudioEnabled||!introYugiVoice)return;
+ try{introYugiVoice.pause();introYugiVoice.currentTime=0;}catch(err){}
+ introYugiVoice.volume=introMasterVolume;
+ const playback=introYugiVoice.play();
+ if(playback&&typeof playback.catch==='function')playback.catch(err=>console.warn('A voz do Yugi não pôde ser reproduzida. Clique em ATIVAR SOM e confira a conexão:',err));
+}
+function stopYugiVoice(){if(!introYugiVoice)return;introYugiVoice.pause();try{introYugiVoice.currentTime=0;}catch(err){}}
+function playKaibaVoice(){
+ if(!introAudioEnabled||!introKaibaVoice)return;
+ try{introKaibaVoice.pause();introKaibaVoice.currentTime=0;}catch(err){}
+ introKaibaVoice.volume=introMasterVolume;
+ const playback=introKaibaVoice.play();
+ if(playback&&typeof playback.catch==='function')playback.catch(err=>console.warn('A voz de Kaiba não pôde ser reproduzida. Confira a conexão e o áudio do navegador:',err));
+}
+function stopKaibaVoice(){if(!introKaibaVoice)return;introKaibaVoice.pause();try{introKaibaVoice.currentTime=0;}catch(err){}}
+function resumeCurrentIntroVoice(){
+ if(!introAudioEnabled||!introPlaying)return;
+ if(introTime>=800&&introTime<5200&&introYugiVoice.paused)playYugiVoice();
+ else if(introTime>=5200&&introTime<8500&&introKaibaVoice.paused)playKaibaVoice();
+}
+function stopIntroSound(){
+ if(introAudioTimer){clearInterval(introAudioTimer);introAudioTimer=null;}
+ stopYugiVoice();stopKaibaVoice();
+ stageMusicAudio.pause();stopOpeningMusic(false);
+ introAudioEnabled=false;
+ stageMusicAudio.volume=0;
+ if(openingMusicAudio)openingMusicAudio.volume=0;
+ if(introAudioContext&&introAudioContext.state==='running')introAudioContext.suspend();
+ introSoundButton.textContent='♪ ATIVAR SOM';
+}
+function toggleIntroSound(){
+ if(introAudioEnabled){stopIntroSound();return;}
+ introAudioEnabled=true;
+ introSoundButton.textContent='♪ SOM: LIGADO';
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(AudioCtx){if(!introAudioContext)introAudioContext=new AudioCtx();try{introAudioContext.resume();}catch(err){}}
+ resumeCurrentBackgroundMusic();
+ if(introPlaying)resumeCurrentIntroVoice();
+}
+introSoundButton.addEventListener('click',toggleIntroSound);
+document.addEventListener('pointerdown',unlockIntroAudioFromGesture,true);
+document.addEventListener('keydown',unlockIntroAudioFromGesture,true);
+introYugiVoice.addEventListener('error',()=>console.warn('Não foi possível carregar o MP3 da voz do Yugi:',introYugiVoice.src));
+introKaibaVoice.addEventListener('error',()=>console.warn('Não foi possível carregar o MP3 da voz de Kaiba:',introKaibaVoice.src));
+stageMusicAudio.addEventListener('error',()=>console.warn('Não foi possível carregar a música da etapa:',currentMusicStage,stageMusicAudio.src));
+openingMusicAudio.addEventListener('error',()=>console.warn('Não foi possível carregar a música da abertura:',openingMusicAudio.src));
+newGameButton.addEventListener('click',()=>{mainMenuSelectedIndex=0;renderMainMenuSelection();openNameEntry();});
+continueGameButton.addEventListener('click',()=>{if(continueGameButton.disabled)return;mainMenuSelectedIndex=1;renderMainMenuSelection();continueGame();});
+exportSaveButton.addEventListener('click',()=>downloadSaveFile());
+importSaveInput.addEventListener('change',()=>importSaveFile(importSaveInput.files&&importSaveInput.files[0]));
+// Camadas do quarto: atualizados os arquivos enviados pelo usuário.
+// O Fundo 1 não foi incluído nos links desta atualização, então permanece na versão anterior.
+const roomLayerUrls={
+ 1:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/93c3bf9471d68589071b05d767d300b2f844e184/quarto%20fundo%201.png',
+ 2:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/013ad3ff85c91b160f2a8070c44367e5198143f3/quarto%20fundo%202.png',
+ 3:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/013ad3ff85c91b160f2a8070c44367e5198143f3/quarto%20fundo%203.png',
+ 4:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/93c3bf9471d68589071b05d767d300b2f844e184/quarto%20fundo%204.png'
+};
+// O primeiro link de Fundo 4 enviado também fica como alternativa de carregamento.
+const roomLayerFallbackUrls={4:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/69005521b5704c37f699c12a029f4c0ffc69baf7/quarto%20fundo%204.png'};
+const outsideCommit='c3c9c55609f3145247b182c381f250ab658ae643';
+const outsideRoot=`https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/${outsideCommit}/`;
+const outsideLayerFiles={1:'casa%20fundo%201.png',2:'casa%20fundo%202.png',3:'casa%20fundo%203.png',4:'casa%20fundo%204.png'};
+const layers={},outsideLayers={};
+// Inicializa primeiro as dimensões do palco. A versão 6.9 criava roomReturn
+// usando W/H antes da declaração let, causando ReferenceError (TDZ) e
+// interrompendo todo o carregamento do jogo.
+const GAME_WIDTH=240,GAME_HEIGHT=160;
+let W=GAME_WIDTH,H=GAME_HEIGHT,readyCount=0,failed=[];
+let currentScene='room',roomReturn={x:W*.84,y:H*.68};
+const PLAYER_SPRITES={
+ classic:{label:'Menino original',url:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/teste-escala-personagens-24-28-32/player_menino_original_32x32.png',sheetWidth:96,sheetHeight:128,cellSize:32,gameShadow:true,anchorBottom:1},
+ body:{label:'Corpo-base',url:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/teste-escala-personagens-24-28-32/player_corpo_base_32x32.png',sheetWidth:96,sheetHeight:128,cellSize:32,gameShadow:true,anchorBottom:1},
+ short:{label:'Cabelo curto',url:'https://raw.githubusercontent.com/tomgamerbr2-coder/yugi-the-card/teste-escala-personagens-24-28-32/player_cabelo_curto_444x592.png',sheetWidth:444,sheetHeight:592,cellSize:148,gameShadow:false,anchorBottom:1}
+};
+const playerRows={down:0,left:1,right:2,up:3};
+const playerSheets={};
+let activePlayerSprite='classic';
+let playerRenderSize=32;
+let playerReady=0;
+// Estado do jogador: a versão 0.9 usava este objeto sem inicializá-lo,
+// causando uma exceção e deixando o canvas preto.
+const player={x:W*.84,y:H*.68,dir:'down',moving:false,walk:0,speed:92};
+function updatePlayerTestControls(){
+ document.querySelectorAll('[data-player-sprite]').forEach(button=>{
+  button.classList.toggle('active',button.dataset.playerSprite===activePlayerSprite);
+ });
+ document.querySelectorAll('[data-player-size]').forEach(button=>{
+  button.classList.toggle('active',Number(button.dataset.playerSize)===playerRenderSize);
+ });
+ const readout=document.getElementById('playerTestReadout');
+ const selected=PLAYER_SPRITES[activePlayerSprite];
+ if(readout&&selected)readout.textContent=selected.label+' · '+playerRenderSize+' × '+playerRenderSize+' pixels';
+}
+document.querySelectorAll('[data-player-sprite]').forEach(button=>button.addEventListener('click',()=>{
+ activePlayerSprite=button.dataset.playerSprite;
+ updatePlayerTestControls();
+}));
+document.querySelectorAll('[data-player-size]').forEach(button=>button.addEventListener('click',()=>{
+ const size=Number(button.dataset.playerSize);
+ if([24,28,32].includes(size))playerRenderSize=size;
+ updatePlayerTestControls();
+}));
+updatePlayerTestControls();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const p=(x,y)=>({x:x*W,y:y*H});
+function setStatus(){
+ const roomOk=Object.values(layers).filter(x=>x.ok).length;
+ const outOk=Object.values(outsideLayers).filter(x=>x.ok).length;
+ const pl=playerReady===3?' · SPRITES 3/3':' · SPRITES '+playerReady+'/3';
+ const errs=failed.length?`<br><span class="bad">Falha ao carregar: ${failed.join(', ')}</span>`:'';
+ statusEl.innerHTML=`<span class="${roomOk===4?'ok':'warn'}">QUARTO: ${roomOk}/4</span> · <span class="${outOk===4?'ok':'warn'}">CENA 2: ${outOk}/4</span>${pl}${errs}`;
+}
+function loadImg(src){return new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve({img,ok:true});img.onerror=()=>resolve({img,ok:false});img.src=src;});}
+const ROOM_COLLISION_MASK_SRC='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAACgCAYAAAAy2+FlAAAEcUlEQVR42u3dQXLbMAwFUMej8/D+5+Ahco4uk+m0jqVQJAC+N9NN07gWzU+Akmx/PD4fQFJPQwACDAgwIMAgwIAAAwIMCDAIMCDAgADDvo7H49Ev/F4zdJC3AndDBzEq8EOIp9C1YA8MfPn49n5gFRUdxEYtNHvJssA3AYbaC02ZkNsDgwADWmhY12anbKtVYNBCA6tb6BkthGvNZGyvw7bYkfbA7cVgtpsXgmaBIXsFjhbeK39/1/M4u4K3NxahK4/1TuVoAzqgfy1oo8aGohW4ijZwUWiD/337IUwjn3vENrQL8H0D617bueEw3gU8J4cUMi1yAgxJdAG2MkLJAGuf0UZroQEBBgHWPlNOF2BgqwA7A00UTYABAQZ74PUB/mlAtM8ItwoMWujt2xEQYGCLANv/ggoMAmz/CwIMZA+w6gsqMCDAIMCAAH9xDRgCBjj7CSwn4PZQpoDs/tUq/cTP2uLnqWtheYDbjYG7O9SrQtRPHHsbOH4WjAQ+Hp9T288WMLDsFeJeaTyOBYPXEoe3bbqoXK3cfcB4j3heZb//+Zg8+Wc8tqq9duEaOf494OOEqsKuA2vpHa8KPPyF7iaaEKMC8/vW2dloe2CToECQZ1TlK/Pk7NWPLsBxWqzvZxdXLRJaTJYZcR149vXfLNW8v1hsVnUs/USFGnlTSLROosy14GwBrtaKr7hdsyca1x54EdhmD+zuq9djM7v9//uabgs+PrY9LzwNxJaa468xBodJJ8TsW4FNEh0MCSuwiQcbVGDVyrGRNMDNRA577P3bH+cBEs9R90Lnm0Dc/5qkeV2eJrvjQwttckOhAAscqMBA9gDvUs1dSiJ1gE1gYxDlNUjzOhw3TDL73zxdjY/ITe4wqKq947v02E2A7X/J/ckeAszyb3t4VU3u/PgfXdeCABv0PbqNbk7kaKFdBxZeW5fE4yPACGtidwRYm12jRaTYHrhPniwqw/zKK7iFA4x2WhexQQttkLEYBavAV77uUwtM5oCnKC4rK3CF7z8iZ0jbgIBroQEBhkjdY7gAz36y2mdQgUGAS7QZsGuAhRC00EClAKvsECDAbfLvgULxZoD7ggEUbLAHhr0DfOeHmdkbQ/IKLKgQJMD2rUTkDf2DQtstBlCrhRZeKBZgIGmAVV+YFGBhgyBGfazsT1/Q5bIRGbXoc/d54YAAe2CLAlQIMGQsDF2AgWkBbr/8OTDYIYxgDwwIMJApwFp1CBRggaSatlOAhR0mOgwB/Ff4e/idxILXXaIWGmzT3qr2pyu+Fhqt8b9D3xctAKf+34/H59J9gxNZefZgzfjFG+9j8UF6o3+uMFhw7YEBAQYEGAQYEGBAgEGAAQGmluzX7cPf23yWWynvmSSVw5v1ho5W8TU6bj6Yvtkk36kSt5Nz4Df3GPc3g1mpW1CBCdVO95vCtfXtuCv2wKovJKnAwgrFKjAgwGCvLMAgwIAAAwIMu3AjBxG5/CjACG59d3ysLGAPDAgwCDAgwIAAAwIMAgwIMHDBH/OJttJv6/KYAAAAAElFTkSuQmCC';
+let roomCollisionPixels=null,roomCollisionGuideImage=null;
+async function loadRoomCollisionMask(){
+ const r=await loadImg(ROOM_COLLISION_MASK_SRC);
+ if(!r.ok){failed.push('máscara de colisão do quarto');return;}
+ roomCollisionGuideImage=r.img;
+ const c=document.createElement('canvas');c.width=GAME_WIDTH;c.height=GAME_HEIGHT;
+ const cctx=c.getContext('2d',{willReadFrequently:true});cctx.drawImage(r.img,0,0,GAME_WIDTH,GAME_HEIGHT);
+ roomCollisionPixels=cctx.getImageData(0,0,GAME_WIDTH,GAME_HEIGHT).data;
+}
+async function loadAssets(){
+ await loadRoomCollisionMask();
+ const ids=[4,3,2,1];
+ // Cena 1: carrega cada camada do quarto do commit indicado para ela.
+ for(const id of ids){
+   let r=await loadImg(roomLayerUrls[id]);
+   if(!r.ok&&roomLayerFallbackUrls[id])r=await loadImg(roomLayerFallbackUrls[id]);
+   layers[id]={...r,visible:true};
+   if(r.ok){readyCount++;if(id===4){W=GAME_WIDTH;H=GAME_HEIGHT;canvas.width=GAME_WIDTH;canvas.height=GAME_HEIGHT;}}
+   else failed.push(`Quarto fundo ${id}`);
+   setStatus();
+ }
+ // Carrega as três opções de personagem, validando as dimensões da folha.
+ for(const [key,source] of Object.entries(PLAYER_SPRITES)){
+   const r=await loadImg(source.url);
+   if(r.ok&&r.img.naturalWidth===source.sheetWidth&&r.img.naturalHeight===source.sheetHeight){
+     playerSheets[key]={...source,img:r.img};
+     playerReady++;
+   }else{
+     failed.push(key+' ('+source.sheetWidth+'x'+source.sheetHeight+')');
+   }
+   setStatus();
+ }
+ // Cena 2: quatro camadas PNG originais da frente da casa.
+ for(const id of ids){
+   const r=await loadImg(outsideRoot+outsideLayerFiles[id]);
+   outsideLayers[id]={...r,visible:id===4};
+   if(!r.ok)failed.push(`Exterior fundo ${id}`);
+   setStatus();
+ }
+ // A abertura usa as imagens do commit enviado; o fundo verde da folha de cartas é removido por transparência.
+ await Promise.all([loadIntroAssets(),loadGameClockAsset()]);
+ if(layers[4]?.ok){
+   loadingEl.classList.add('hidden');
+   const spawn=findRoomSpawn();player.x=spawn.x;player.y=spawn.y;roomReturn={x:spawn.x,y:spawn.y};player.dir='down';
+   startIntro();
+ } else {
+   loadingEl.innerHTML='Não foi possível carregar a camada-base do quarto.<br>Confira sua conexão com a internet e os endereços dos PNGs.';
+   loadingEl.classList.remove('hidden');
+ }
+ setStatus();
+};
+
+// QUARTO TEMPORARIAMENTE RESETADO:
+// Todas as colisões internas, máscaras de pixels, polígonos e limites personalizados
+// do quarto foram removidos até receber as duas novas imagens de referência.
+// Por enquanto, o personagem pode caminhar livremente dentro da tela do quarto.
+const roomFloorPoly=[[0,0],[1,0],[1,1],[0,1]];
+const outsideFloorPoly=[[.025,.48],[.415,.48],[.415,.335],[.645,.335],[.645,.48],[.975,.48],[.965,.685],[.035,.685]];
+const roomObstacles=[];
+const outsideObstacles=[
+ // As colisões da área externa permanecem como estavam.
+ {x:.00,y:.535,w:.145,h:.145},
+ {x:.895,y:.505,w:.105,h:.175}
+];
+function activeFloor(){return currentScene==='room'?roomFloorPoly:outsideFloorPoly;}
+function activeObstacles(){return currentScene==='room'?roomObstacles:outsideObstacles;}
+function insidePoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0]*W,yi=poly[i][1]*H,xj=poly[j][0]*W,yj=poly[j][1]*H;const hit=((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi+1e-9)+xi);if(hit)inside=!inside;}return inside;}
+const ROOM_EXIT_POINT={x:161.5/256,y:142.5/180};
+function roomGreenCollisionAt(x,y){
+ if(!roomCollisionPixels)return false;
+ // O ponto-base dos pés do personagem é testado em uma pequena pegada,
+ // para impedir que o sprite atravesse as linhas verdes por uma fresta.
+ const footX=Math.round(x/W*(GAME_WIDTH-1));
+ const footY=Math.round((y-H*.012)/H*(GAME_HEIGHT-1));
+ for(let oy=-2;oy<=2;oy+=2)for(let ox=-3;ox<=3;ox+=3){
+  const px=footX+ox,py=footY+oy;
+  if(px<0||px>=GAME_WIDTH||py<0||py>=GAME_HEIGHT)continue;
+  if(roomCollisionPixels[(py*GAME_WIDTH+px)*4+3]>40)return true;
+ }
+ return false;
+}
+function collides(x,y){
+ if(currentScene==='room')return roomGreenCollisionAt(x,y);
+ const footY=y-H*.012;
+ const halfW=W*.006,halfH=H*.004;
+ for(const r of activeObstacles()){
+  const left=r.x*W,right=(r.x+r.w)*W,top=r.y*H,bottom=(r.y+r.h)*H;
+  if(x+halfW>left&&x-halfW<right&&footY+halfH>top&&footY-halfH<bottom)return true;
+ }
+ return false;
+}
+function findRoomSpawn(){
+ // Início do jogo no tapete/corredor central, fora das linhas verdes.
+ return {x:W*.53,y:H*.70};
+}
+function roomExitPosition(){return {x:ROOM_EXIT_POINT.x*W,y:ROOM_EXIT_POINT.y*H};}
+function withinSceneBounds(x,y){
+ if(currentScene==='room')return x>=W*.015&&x<=W*.985&&y>=H*.12&&y<=H*.965;
+ return x>=W*.035&&x<=W*.965&&y>=H*.335&&y<=H*.675;
+}
+function canStandAt(x,y){
+ if(currentScene==='room')return withinSceneBounds(x,y)&&!collides(x,y);
+ return withinSceneBounds(x,y)&&insidePoly(x,y,activeFloor())&&!collides(x,y);
+}
+function isRoomPositionWalkable(x,y){return withinSceneBounds(x,y)&&!roomGreenCollisionAt(x,y);}
+function tryMove(dx,dy){
+ const minX=currentScene==='room'?W*.015:W*.035,maxX=currentScene==='room'?W*.985:W*.965;
+ const minY=currentScene==='room'?H*.12:H*.335,maxY=currentScene==='room'?H*.965:H*.675;
+ const moveAxis=(delta,axis)=>{
+  if(!delta)return;
+  const steps=Math.max(1,Math.ceil(Math.abs(delta)/1.25));
+  const part=delta/steps;
+  for(let i=0;i<steps;i++){
+   const nx=axis==='x'?clamp(player.x+part,minX,maxX):player.x;
+   const ny=axis==='y'?clamp(player.y+part,minY,maxY):player.y;
+   if(canStandAt(nx,ny)){player.x=nx;player.y=ny;}else break;
+  }
+ };
+ moveAxis(dx,'x');
+ moveAxis(dy,'y');
+}
+
+function drawLayer(id){const l=layers[id];if(l?.ok&&l.visible)ctx.drawImage(l.img,0,0,W,H);}
+function drawFallback(){const x=player.x,y=player.y;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y-H*.008,W*.018,H*.009,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#29415e';ctx.fillRect(x-W*.014,y-H*.075,W*.028,H*.058);ctx.fillStyle='#e5b58b';ctx.fillRect(x-W*.011,y-H*.105,W*.022,H*.027);ctx.fillStyle='#352b2c';ctx.fillRect(x-W*.013,y-H*.11,W*.026,H*.012);}
+function drawPlayer(){
+ const sprite=playerSheets[activePlayerSprite];
+ const img=sprite?.img;
+ if(!img||!img.complete||img.naturalWidth!==sprite.sheetWidth||img.naturalHeight!==sprite.sheetHeight){drawFallback();return;}
+ const row=playerRows[player.dir]??0;
+ const sequence=[0,1,2,1];
+ const frame=player.moving?sequence[Math.floor(player.walk)%sequence.length]:1;
+ const cell=sprite.cellSize;
+ const sx=frame*cell,sy=row*cell;
+ const size=playerRenderSize;
+ const bob=player.moving?(Math.floor(player.walk)%2)*Math.max(1,H*.004):0;
+ const top=Math.round(player.y-size*sprite.anchorBottom+bob);
+ const left=Math.round(player.x-size/2);
+ if(sprite.gameShadow){
+  ctx.fillStyle='rgba(0,0,0,.25)';
+  ctx.beginPath();
+  ctx.ellipse(player.x,player.y-H*.004,size*.25,Math.max(1,size*.045),0,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(img,sx,sy,cell,cell,left,top,size,size);
+}
+
+// Áreas rosas da referência: cama, computador, armário e porta/saída.
+// As caixas são normalizadas a partir da imagem-guia 256 × 180 e convertidas
+// para a tela nativa 240 × 160 do jogo.
+const roomObjects=[
+ {name:'CAMA',zone:[55/256,72/180,86/256,83/180],kind:'inspect',lines:['CAMA','Você está perto da cama.']},
+ {name:'COMPUTADOR',zone:[107/256,73/180,129/256,83/180],kind:'inspect',lines:['COMPUTADOR','Você está perto do computador.']},
+ {name:'ARMÁRIO',zone:[136/256,102/180,193/256,112/180],kind:'inspect',lines:['ARMÁRIO','Você está perto do armário.']},
+ {name:'SAÍDA DO QUARTO',zone:[150/256,142/180,192/256,152/180],kind:'exit',lines:['SAÍDA DO QUARTO','Pressione X para sair para a área externa.']}
+];
+const outsideObjects=[
+ {name:'PORTA DA CASA',x:.53,y:.345,r:.075,kind:'enter',lines:['Você está diante da porta da sua casa.','Pressione X para entrar e voltar ao quarto.']}
+];
+let dialog=null;
+function sceneObjects(){return currentScene==='room'?roomObjects:outsideObjects;}
+function nearest(){
+ if(currentScene==='room'){
+  const px=player.x,py=player.y-H*.012;
+  let best=null,bestDistance=Infinity;
+  for(const o of roomObjects){
+   if(!o.zone)continue;
+   const [x1,y1,x2,y2]=o.zone;
+   // A área rosa marca o alvo; o jogador pode ativá-la ao lado, sem precisar
+   // pisar sobre cama, computador, armário ou atravessar a linha verde.
+   const left=x1*W,right=x2*W,top=y1*H,bottom=y2*H;
+   const dx=px<left?left-px:(px>right?px-right:0);
+   const dy=py<top?top-py:(py>bottom?py-bottom:0);
+   const distance=Math.hypot(dx,dy);
+   const reach=o.kind==='exit'?14:13;
+   if(distance<=reach&&distance<bestDistance){best=o;bestDistance=distance;}
+  }
+  return best;
+ }
+ let best=null,dist=Infinity;
+ for(const o of outsideObjects){
+  const d=Math.hypot(player.x-o.x*W,player.y-o.y*H);
+  if(d<o.r*Math.min(W,H)&&d<dist){best=o;dist=d;}
+ }
+ return best;
+}
+function showDialog(title,lines){dialog={title,lines,index:0};saveGame(true);}
+function updateLocationLabel(){
+ const label=currentScene==='room'?'Quarto do jogador':'Casa do jogador';
+ // O nome do jogador aparece somente no celular do HUD, não no topo da tela.
+ if(locationEl)locationEl.textContent=label;
+ if(sceneSubEl)sceneSubEl.textContent='LOCAL ATUAL: '+label.toLocaleUpperCase('pt-BR');
+ if(playerPhoneNameEl)playerPhoneNameEl.textContent=cleanPlayerName(playerName)||'JOGADOR';
+}
+function enterOutside(){
+ if(currentScene==='outside')return;
+ // A marca preta da referência fixa o ponto de passagem/retorno na porta.
+ roomReturn=roomExitPosition();
+ player.x=roomReturn.x;player.y=roomReturn.y;
+ currentScene='outside';advanceGameClock();player.x=W*.53;player.y=H*.415;player.dir='down';player.moving=false;keys.clear();
+ playStageMusic('outside');
+ updateLocationLabel();
+ document.getElementById('returnRoom').style.display='inline-block';
+ saveGame(true);
+ showDialog('EXTERIOR DA CASA',['Você saiu pela porta da casa e está na área externa.','Explore o caminho. A porta da casa permite voltar ao quarto.']);
+}
+function enterRoom(){if(currentScene!=='room'){currentScene='room';advanceGameClock();}playStageMusic('room');const door=roomExitPosition();const spawn=isRoomPositionWalkable(roomReturn.x,roomReturn.y)?roomReturn:door;player.x=spawn.x;player.y=spawn.y;player.dir='down';player.moving=false;keys.clear();dialog=null;roomReturn={x:spawn.x,y:spawn.y};updateLocationLabel();document.getElementById('returnRoom').style.display='none';saveGame(true);}
+function interact(){const o=nearest();if(!o){if(currentScene==='room')return;showDialog('DOMINO CITY',['Aproxime-se da porta da casa para voltar ao quarto.']);return;}
+ if(o.kind==='exit'){enterOutside();return;}
+ if(o.kind==='enter'){enterRoom();return;}
+ showDialog(o.name,o.lines);
+}
+function nextDialog(){if(!dialog)return;if(dialog.index<dialog.lines.length-1)dialog.index++;else dialog=null;saveGame(true);}
+function drawTextBox(){
+ if(!dialog){dialogUI.classList.remove('visible');return;}
+ dialogUI.classList.add('visible');
+ dialogTitle.textContent=dialog.title;
+ // Texto em HTML, separado do bitmap pixelado, para continuar nítido ao ampliar.
+ dialogBody.textContent=dialog.lines[dialog.index]||'';
+ dialogHint.textContent=dialog.index<dialog.lines.length-1?'(X) CONTINUAR':'(X) FECHAR';
+}
+function drawPrompt(){
+ if(dialog){promptUI.classList.remove('visible');return;}
+ const o=nearest();
+ if(!o){promptUI.classList.remove('visible');return;}
+ promptUI.textContent='(X)  '+o.name;
+ promptUI.classList.add('visible');
+}
+
+updateLocationLabel();
+refreshGameClockDisplay();
+const PHONE_MENU_ITEMS=[
+ {title:'MENU DE DECK',description:'Editar seu Deck, checar Receitas, etc.',page:'deck'},
+ {title:'STATUS',description:'Consultar os dados atuais do jogador.',page:'status'},
+ {title:'MAPA',description:'Ver em qual área da aventura você está.',page:'map'},
+ {title:'CALENDÁRIO',description:'Checar eventos, etc.',page:'calendar'},
+ {title:'OPÇÕES',description:'Consultar o áudio e o volume do jogo.',page:'options'},
+ {title:'TERMINAR JOGO',description:'Fecha o jogo e volta ao menu.',page:'end'}
+];
+function renderPhoneMenuSelection(){
+ phoneMenuRows.forEach((button,index)=>{
+  button.classList.toggle('selected',index===phoneMenuSelected);
+  button.setAttribute('aria-pressed',String(index===phoneMenuSelected));
+ });
+ const item=PHONE_MENU_ITEMS[phoneMenuSelected];
+ if(phoneMenuDescription)phoneMenuDescription.textContent=item.description;
+}
+function openPhoneMenu(){
+ if(!hasStartedGame||introPlaying||nameEntryOverlay.classList.contains('visible'))return;
+ phoneMenuOpen=true;phoneMenuPage=null;phoneMenuSelected=0;dialog=null;keys.clear();
+ phoneMenuOverlay.classList.add('visible');phoneMenuOverlay.setAttribute('aria-hidden','false');
+ phoneMenuDetail.hidden=true;renderPhoneMenuSelection();saveGame(true);
+}
+function closePhoneMenu(){
+ phoneMenuOpen=false;phoneMenuPage=null;phoneMenuOverlay.classList.remove('visible');phoneMenuOverlay.setAttribute('aria-hidden','true');
+ phoneMenuDetail.hidden=true;phoneCalendarView.hidden=true;keys.clear();canvas.focus();
+}
+function backFromPhoneMenuDetail(){
+ if(phoneMenuPage==='calendar'){
+  phoneCalendarView.hidden=true;
+  phoneMenuPage=null;
+  phoneMenuDetail.hidden=true;
+  renderPhoneMenuSelection();
+  return;
+ }
+ if(phoneMenuPage){phoneMenuPage=null;phoneMenuDetail.hidden=true;renderPhoneMenuSelection();return;}
+ closePhoneMenu();
+}
+function getGameCalendarDate(){
+ const date=new Date(GAME_CALENDAR_START.getFullYear(),GAME_CALENDAR_START.getMonth(),GAME_CALENDAR_START.getDate());
+ date.setDate(date.getDate()+Math.max(0,gameClockDay-1));
+ return date;
+}
+function sameCalendarDate(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function renderPhoneCalendar(){
+ if(!phoneCalendarGrid)return;
+ const today=getGameCalendarDate();
+ if(!phoneCalendarSelectedDate)phoneCalendarSelectedDate=new Date(today);
+ const selected=new Date(phoneCalendarSelectedDate.getFullYear(),phoneCalendarSelectedDate.getMonth(),phoneCalendarSelectedDate.getDate());
+ const year=selected.getFullYear(),month=selected.getMonth();
+ const firstDay=new Date(year,month,1).getDay();
+ const daysInMonth=new Date(year,month+1,0).getDate();
+ phoneCalendarMonth.textContent=new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
+ phoneCalendarGrid.replaceChildren();
+ for(let i=0;i<42;i++){
+  const dayNumber=i-firstDay+1;
+  if(dayNumber<1||dayNumber>daysInMonth){
+   const empty=document.createElement('div');empty.className='phone-calendar-day empty';empty.setAttribute('aria-hidden','true');phoneCalendarGrid.appendChild(empty);continue;
+  }
+  const date=new Date(year,month,dayNumber);
+  const button=document.createElement('button');button.type='button';button.className='phone-calendar-day';button.textContent=String(dayNumber);
+  if(date.getDay()===0)button.classList.add('sunday');
+  if(sameCalendarDate(date,today))button.classList.add('today');
+  if(sameCalendarDate(date,selected))button.classList.add('selected');
+  button.setAttribute('aria-label',date.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  button.setAttribute('aria-pressed',String(sameCalendarDate(date,selected)));
+  button.addEventListener('click',()=>{phoneCalendarSelectedDate=new Date(date);renderPhoneCalendar();});
+  phoneCalendarGrid.appendChild(button);
+ }
+ const weekday=selected.toLocaleDateString('pt-BR',{weekday:'long'});
+ const monthName=selected.toLocaleDateString('pt-BR',{month:'long'});
+ phoneCalendarEventDate.textContent=`${selected.getDate()} de ${monthName} de ${year} · ${weekday}`;
+ if(sameCalendarDate(selected,today)){
+  phoneCalendarEventNote.textContent=`HOJE · DIA ${gameClockDay} · ${formatGameClock()} · Sem eventos programados para este dia.`;
+ }else{
+  phoneCalendarEventNote.textContent='Sem eventos programados para este dia.';
+ }
+}
+function moveCalendarDate(days){
+ if(!phoneCalendarSelectedDate)phoneCalendarSelectedDate=getGameCalendarDate();
+ phoneCalendarSelectedDate.setDate(phoneCalendarSelectedDate.getDate()+days);
+ renderPhoneCalendar();
+}
+function movePhoneMenuSelection(delta){
+ phoneMenuSelected=(phoneMenuSelected+delta+PHONE_MENU_ITEMS.length)%PHONE_MENU_ITEMS.length;
+ renderPhoneMenuSelection();
+}
+function returnToMainMenuFromGame(){
+ // Guarda a aventura antes de sair, para que CONTINUE possa retomá-la.
+ saveGame(true);
+ phoneMenuOpen=false;phoneMenuPage=null;
+ phoneMenuOverlay.classList.remove('visible');
+ phoneMenuOverlay.setAttribute('aria-hidden','true');
+ phoneMenuDetail.hidden=true;phoneCalendarView.hidden=true;
+ dialog=null;keys.clear();player.moving=false;
+ // Mostra a tela de título existente, sem repetir a abertura cinematográfica.
+ hasStartedGame=false;
+ introPlaying=true;
+ introOverlay.classList.remove('hidden');
+ skipIntroToStart();
+ updateSaveMenuState();
+}
+function activatePhoneMenuSelection(){
+ const item=PHONE_MENU_ITEMS[phoneMenuSelected];
+ if(item.page==='end'){
+  returnToMainMenuFromGame();
+  return;
+ }
+ const place=currentScene==='room'?'Quarto do jogador':'Área externa da casa';
+ let body='';
+ if(item.page==='deck'){
+  body=`DECK ATUAL\nCartas cadastradas: 0\n\nAinda não há cartas adicionadas ao deck. Esta opção está preparada para receber as cartas e receitas quando o sistema de duelos e cartas for integrado.`;
+ }else if(item.page==='status'){
+  body=`JOGADOR: ${cleanPlayerName(playerName)||'JOGADOR'}\nLOCAL: ${place}\nDIA: ${gameClockDay}\nHORÁRIO: ${formatGameClock()}`;
+ }else if(item.page==='map'){
+  body=`LOCAL ATUAL: ${place}\n\nVocê está explorando ${currentScene==='room'?'o quarto do jogador.':'a área externa da casa.'}`;
+ }else if(item.page==='calendar'){
+  phoneMenuPage='calendar';
+  phoneMenuDetail.hidden=true;
+  phoneCalendarSelectedDate=getGameCalendarDate();
+  phoneCalendarView.hidden=false;
+  renderPhoneCalendar();
+  return;
+ }else if(item.page==='options'){
+  body=`ÁUDIO: ${introAudioEnabled?'LIGADO':'DESLIGADO'}\nVOLUME: ${Math.round(introMasterVolume*100)}%\n\nUse os controles de som na tela para ligar, desligar ou ajustar o volume.`;
+ }else{
+  saveGame(true);
+  body=`Seu progresso foi salvo automaticamente.\n\nPara sair da aventura, feche esta aba do navegador. Pressione Z para voltar ao menu e continuar jogando.`;
+ }
+ phoneMenuPage=item.page;phoneMenuDetailTitle.textContent=item.title;phoneMenuDetailBody.textContent=body;phoneMenuDetail.hidden=false;
+}
+phoneMenuRows.forEach((button,index)=>button.addEventListener('click',()=>{phoneMenuSelected=index;renderPhoneMenuSelection();activatePhoneMenuSelection();}));
+phoneMenuDetailBack.addEventListener('click',backFromPhoneMenuDetail);
+phoneMenuOverlay.addEventListener('click',event=>{if(event.target===phoneMenuOverlay)closePhoneMenu();});
+const keys=new Set();
+// O canvas recebe foco ao clicar nele; os eventos em captura também funcionam se o foco estiver no painel.
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(introPlaying){
+  if(nameEntryOverlay.classList.contains('visible')){handleNameEntryKeydown(e);return;}
+  if(introAwaitStart){
+   if(['arrowup','arrowdown','w','s'].includes(k)){e.preventDefault();if(!e.repeat)moveMainMenuSelection((k==='arrowup'||k==='w')?-1:1);return;}
+   if(['enter',' ','x'].includes(k)){e.preventDefault();if(!e.repeat)activateMainMenuSelection();return;}
+  }
+  if(k==='escape'&&!introAwaitStart){e.preventDefault();skipIntroToStart();return;}
+  return;
+ }
+ if(phoneMenuOpen){
+  if(['arrowup','arrowdown','w','s','x','z','escape','enter'].includes(k))e.preventDefault();
+  if(phoneMenuPage){
+   if(k==='z'||k==='escape'){backFromPhoneMenuDetail();return;}
+   if(phoneMenuPage==='calendar'){
+    if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s','x','enter'].includes(k))e.preventDefault();
+    if(k==='arrowleft'||k==='a'){if(!e.repeat)moveCalendarDate(-1);return;}
+    if(k==='arrowright'||k==='d'){if(!e.repeat)moveCalendarDate(1);return;}
+    if(k==='arrowup'||k==='w'){if(!e.repeat)moveCalendarDate(-7);return;}
+    if(k==='arrowdown'||k==='s'){if(!e.repeat)moveCalendarDate(7);return;}
+    if(k==='x'||k==='enter'){if(!e.repeat){phoneCalendarSelectedDate=getGameCalendarDate();renderPhoneCalendar();}return;}
+    return;
+   }
+   if(k==='x'||k==='enter'){return;}
+   return;
+  }
+  if(k==='arrowup'||k==='w'){if(!e.repeat)movePhoneMenuSelection(-1);return;}
+  if(k==='arrowdown'||k==='s'){if(!e.repeat)movePhoneMenuSelection(1);return;}
+  if(k==='x'||k==='enter'){if(!e.repeat)activatePhoneMenuSelection();return;}
+  if(k==='z'||k==='escape'){closePhoneMenu();return;}
+  return;
+ }
+ if(k==='z'&&!e.repeat){e.preventDefault();openPhoneMenu();return;}
+ const movement=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','shift'];
+ if(movement.includes(k)||k==='x'||k==='escape') e.preventDefault();
+ if(k==='x'&&!e.repeat){dialog?nextDialog():interact();return;}
+ if(k==='escape'){dialog=null;saveGame(true);return;}
+ if(movement.includes(k)) keys.add(k);
+},true);
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()),true);
+window.addEventListener('blur',()=>keys.clear());
+window.addEventListener('beforeunload',()=>{if(hasStartedGame)saveGame(true);});
+window.addEventListener('pagehide',()=>{if(hasStartedGame)saveGame(true);});
+function update(dt){
+ if(introPlaying){updateIntro(dt);return;}
+ if(hasStartedGame){saveElapsed+=dt;if(saveElapsed>=1){saveElapsed=0;saveGame(false);}}
+ if(dialog){player.moving=false;return;}
+ let dx=0,dy=0;if(keys.has('arrowleft')||keys.has('a'))dx--;if(keys.has('arrowright')||keys.has('d'))dx++;if(keys.has('arrowup')||keys.has('w'))dy--;if(keys.has('arrowdown')||keys.has('s'))dy++;
+ player.moving=!!(dx||dy);if(player.moving){const len=Math.hypot(dx,dy),speed=player.speed*(keys.has('shift')?1.45:1);dx=dx/len*speed*dt;dy=dy/len*speed*dt;player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');tryMove(dx,dy);player.walk+=dt*9;}
+}
+function drawExteriorFallback(){
+ // Reserva simples para indicar falha de carregamento; a cena normal usa os 4 PNGs do usuário.
+ ctx.fillStyle='#6c7780';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#4a6846';ctx.fillRect(0,0,W,H*.35);
+ ctx.fillStyle='#a9a99d';ctx.fillRect(W*.08,H*.18,W*.84,H*.36);
+ ctx.fillStyle='#777f82';ctx.fillRect(0,H*.55,W,H*.45);
+ ctx.fillStyle='#d9d5c8';ctx.fillRect(W*.40,H*.36,W*.22,H*.20);
+ ctx.fillStyle='#e7d5ae';ctx.font=`bold ${Math.max(9,W*.045)}px system-ui`;
+ ctx.textAlign='center';ctx.fillText('CENA 2 — FUNDOS NÃO CARREGADOS',W/2,H*.88);
+}
+function drawExterior(){
+ // O Fundo 4 é a composição completa da cena externa. Os Fundos 1–3
+ // são saídas de camadas isoladas e, quando sobrepostos aqui, duplicam
+ // elementos ou cobrem a arte com áreas pretas. Por isso não são desenhados.
+ const base=outsideLayers[4];
+ if(base?.ok&&base.visible)ctx.drawImage(base.img,0,0,W,H);
+ else drawExteriorFallback();
+ drawNightTint();
+ drawPlayer();
+}
+
+function draw(){
+ if(introPlaying){drawIntroBackground();return;}
+ ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
+ if(currentScene==='room'){
+   if(layers[4]?.ok){drawLayer(4);drawPlayer();drawLayer(3);drawLayer(2);drawLayer(1);} else {drawFallback();}
+ } else drawExterior();
+ if(showWalkArea){
+  ctx.save();
+  if(currentScene==='room'){
+   if(roomCollisionGuideImage){ctx.globalAlpha=.55;ctx.drawImage(roomCollisionGuideImage,0,0,W,H);ctx.globalAlpha=1;}
+   for(const o of roomObjects){const [x1,y1,x2,y2]=o.zone;ctx.fillStyle='rgba(255,0,190,.28)';ctx.strokeStyle='#ff35c8';ctx.lineWidth=1;ctx.fillRect(x1*W,y1*H,(x2-x1)*W,(y2-y1)*H);ctx.strokeRect(x1*W,y1*H,(x2-x1)*W,(y2-y1)*H);}
+   const ep=roomExitPosition();ctx.fillStyle='#050505';ctx.beginPath();ctx.arc(ep.x,ep.y,3,0,Math.PI*2);ctx.fill();
+  }else{
+   ctx.beginPath();activeFloor().forEach((pt,i)=>{const x=pt[0]*W,y=pt[1]*H;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.fillStyle='rgba(50,220,120,.16)';ctx.strokeStyle='#55ed9a';ctx.lineWidth=1;ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+ }
+ drawPrompt();drawTextBox();
+}
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+
+// Diagnóstico: permite ligar/desligar cada PNG sem alterar os arquivos originais.
+document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{const id=Number(input.dataset.layer);if(layers[id])layers[id].visible=input.checked;}));
+document.querySelectorAll('[data-out-layer]').forEach(input=>input.addEventListener('change',()=>{const id=Number(input.dataset.outLayer);if(outsideLayers[id])outsideLayers[id].visible=input.checked;}));
+document.getElementById('allLayers').addEventListener('click',()=>{document.querySelectorAll('[data-layer]').forEach(i=>{i.checked=true;if(layers[Number(i.dataset.layer)])layers[Number(i.dataset.layer)].visible=true;});});
+document.getElementById('onlyBase').addEventListener('click',()=>{document.querySelectorAll('[data-layer]').forEach(i=>{const id=Number(i.dataset.layer),on=id===4;i.checked=on;if(layers[id])layers[id].visible=on;});});
+document.getElementById('onlyOutsideBase').addEventListener('click',()=>{document.querySelectorAll('[data-out-layer]').forEach(i=>{const id=Number(i.dataset.outLayer),on=id===4;i.checked=on;if(outsideLayers[id])outsideLayers[id].visible=on;});});
+document.getElementById('resetPlayer').addEventListener('click',()=>{currentScene='room';const safeSpawn=findRoomSpawn();player.x=safeSpawn.x;player.y=safeSpawn.y;player.dir='down';keys.clear();dialog=null;canvas.focus();saveGame(true);});
+let showWalkArea=false;
+document.getElementById('showWalkArea').addEventListener('click',e=>{showWalkArea=!showWalkArea;e.currentTarget.textContent=showWalkArea?'Ocultar área caminhável':'Mostrar área caminhável';});
+const touchMap={ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};document.querySelectorAll('.mobile [data-key]').forEach(btn=>{const k=touchMap[btn.dataset.key];const down=e=>{e.preventDefault();keys.add(k);};const up=e=>{e.preventDefault();keys.delete(k);};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);});document.querySelector('[data-action="talk"]').addEventListener('pointerdown',e=>{e.preventDefault();dialog?nextDialog():interact();});
+document.getElementById('returnRoom').addEventListener('click',enterRoom);
+skipIntroButton.addEventListener('click',skipIntroToStart);
+const expandButton=document.getElementById('expandGame');
+const gameFrame=document.querySelector('.frame');
+const syncFullscreenButton=()=>{
+ const isFullscreen=!!document.fullscreenElement||document.body.classList.contains('large-game');
+ expandButton.textContent=isFullscreen?'SAIR DA TELA CHEIA':'⛶ TELA CHEIA';
+ expandButton.setAttribute('aria-label',isFullscreen?'Sair da tela cheia':'Entrar em tela cheia');
+ expandButton.title=isFullscreen?'Voltar ao tamanho normal':'Ampliar o jogo para tela cheia';
+};
+expandButton.addEventListener('click',async()=>{
+ try{
+  if(document.fullscreenElement){await document.exitFullscreen();}
+  else if(document.body.classList.contains('large-game')){document.body.classList.remove('large-game');}
+  else if(gameFrame.requestFullscreen){await gameFrame.requestFullscreen();}
+  else{document.body.classList.add('large-game');}
+ }catch(err){document.body.classList.toggle('large-game');}
+ syncFullscreenButton();
+});
+document.addEventListener('fullscreenchange',syncFullscreenButton);
+loadAssets().catch(err=>{console.error('Falha ao carregar o quarto:',err);loadingEl.classList.remove('hidden');loadingEl.innerHTML='Ocorreu um erro ao iniciar o cenário.<br>Abra o Console do navegador (F12) para ver os detalhes.';statusEl.innerHTML='<span class="bad">ERRO AO INICIAR O CENÁRIO</span>';});
+})();
+</script>
+</body>
+</html>
