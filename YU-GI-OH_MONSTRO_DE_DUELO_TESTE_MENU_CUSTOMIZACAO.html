@@ -97,8 +97,8 @@ button{font:inherit;cursor:pointer;border:1px solid #657d8b;border-radius:7px;ba
 .customizer-overlay.visible{display:grid}
 .customizer-board{position:relative;height:100%;width:auto;max-width:100%;aspect-ratio:1/1;max-height:100%;overflow:hidden;image-rendering:pixelated}
 .customizer-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;z-index:0}
-.customizer-preview-backdrop{position:absolute;z-index:1;left:9.5%;top:26.0%;width:29.5%;height:49.0%;background:linear-gradient(180deg,#0b4b6d 0%,#0a3658 65%,#082b49 100%);border:1px solid rgba(79,205,225,.58);box-shadow:inset 0 0 0 2px rgba(4,20,40,.55),inset 0 0 22px rgba(1,15,35,.55);pointer-events:none}
-.customizer-preview-canvas{position:absolute;z-index:2;left:2.0%;top:24.0%;width:44%;height:auto;aspect-ratio:1/1;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+.customizer-preview-backdrop{position:absolute;z-index:1;left:8.5%;top:26.0%;width:28.0%;height:49.0%;background:linear-gradient(180deg,#0b4b6d 0%,#0a3658 65%,#082b49 100%);border:1px solid rgba(79,205,225,.58);box-shadow:inset 0 0 0 2px rgba(4,20,40,.55),inset 0 0 22px rgba(1,15,35,.55);pointer-events:none}
+.customizer-preview-canvas{position:absolute;z-index:2;left:0.5%;top:26.0%;width:44%;height:auto;aspect-ratio:1/1;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .customizer-player-name{position:absolute;z-index:4;left:9.5%;top:19.6%;width:29.5%;text-align:center;color:#ffe5a0;font:700 2.2%/1.2 monospace;text-shadow:1px 1px #06101f;letter-spacing:.04em;pointer-events:none}
 .customizer-selection-ring{position:absolute;z-index:5;pointer-events:none;border:2px solid #ffe052;box-shadow:0 0 0 1px #1b2437,0 0 8px 3px rgba(255,222,76,.92);animation:customizerPulse .68s steps(2,end) infinite}
 .customizer-selection-ring.color-ring{border-radius:50%}
@@ -1062,12 +1062,12 @@ function customizerBuildLayerSheets(){
   customizerLayerSheets[key]=sheet;
  }
 }
-function customizerRecolorBody(){
+function customizerRecolorBody(values=customizationDraft){
  if(!customizerBodySource)return;
  const source=customizerBodySource.getContext('2d',{willReadFrequently:true}).getImageData(0,0,96,128);
  const out=new ImageData(new Uint8ClampedArray(source.data),96,128);
- const skin=hexToRgb(CUSTOMIZER_SKIN_COLORS[customizationDraft.skin]);
- const eyes=hexToRgb(CUSTOMIZER_EYE_COLORS[customizationDraft.eyes]);
+ const skin=hexToRgb(CUSTOMIZER_SKIN_COLORS[values.skin]);
+ const eyes=hexToRgb(CUSTOMIZER_EYE_COLORS[values.eyes]);
  const d=out.data;
  for(let i=0;i<d.length;i+=4){
   if(d[i+3]===0)continue;
@@ -1090,8 +1090,8 @@ function hexToRgb(hex){
  const h=hex.replace('#','');
  return {r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)};
 }
-function refreshCustomizerBodyVariant(){
- if(customizerAssetsReady)customizerRecolorBody();
+function refreshCustomizerBodyVariant(values=customizationDraft){
+ if(customizerAssetsReady)customizerRecolorBody(values);
 }
 async function loadCharacterCustomizerAssets(){
  try{
@@ -1195,6 +1195,7 @@ function changeCustomizerOption(delta){
 function openPlayerCustomizer(chosenName){
  pendingNewGameName=cleanPlayerName(chosenName)||'JOGADOR';
  customizationDraft=normalizePlayerCustomization(playerCustomization);
+ refreshCustomizerBodyVariant(customizationDraft);
  customizerActiveRow=0;
  nameEntryOverlay.classList.remove('visible');
  characterCustomizerOverlay.classList.add('visible');
@@ -1384,7 +1385,7 @@ function downloadSaveFile(data=readSave()){
 function applySave(data){
  if(!validSave(data))return false;
  playerName=cleanPlayerName(data.playerName||'JOGADOR');
- playerCustomization=normalizePlayerCustomization(data.customization);refreshCustomizerBodyVariant();
+ playerCustomization=normalizePlayerCustomization(data.customization);refreshCustomizerBodyVariant(playerCustomization);
  gameClockMinutes=Number.isInteger(data.gameClock?.minutes)?data.gameClock.minutes:GAME_CLOCK_START;
  gameClockDay=Number.isInteger(data.gameClock?.day)&&data.gameClock.day>0?data.gameClock.day:1;
  currentScene=data.scene;player.x=clampIntro(data.player.xRatio*W,0,W);player.y=clampIntro(data.player.yRatio*H,0,H);player.dir=data.player.dir;player.walk=Number(data.player.walk)||0;player.moving=false;
@@ -1402,7 +1403,7 @@ function startNewGame(chosenName,customization=customizationDraft){
  if(readSave()&&!confirm('Começar um NOVO JOGO? O progresso anterior será substituído.'))return false;
  playerName=cleanPlayerName(chosenName)||'JOGADOR';
  playerCustomization=normalizePlayerCustomization(customization);
- refreshCustomizerBodyVariant();
+ refreshCustomizerBodyVariant(playerCustomization);
  gameClockMinutes=GAME_CLOCK_START;gameClockDay=1;
  // A confirmação do menu também libera o áudio bloqueado pelo navegador.
  unlockIntroAudioFromGesture();
