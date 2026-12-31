@@ -1473,7 +1473,7 @@ function finishIntro(){
  if(!introPlaying)return;
  introYugiVoice.pause();try{introYugiVoice.currentTime=0;}catch(err){}
  stopKaibaVoice();
- introPlaying=false;introAwaitStart=false;introOverlay.classList.add('hidden');introTitleImage.classList.remove('visible');introStartPrompt.classList.remove('visible');introMainMenu.classList.remove('visible');nameEntryOverlay.classList.remove('visible');introOverlay.parentElement.classList.remove('name-entry-active');introYugiStack.classList.remove('visible');introKaibaStack.classList.remove('visible');keys.clear();
+ introPlaying=false;introAwaitStart=false;introOverlay.classList.add('hidden');introTitleImage.classList.remove('visible');introStartPrompt.classList.remove('visible');introMainMenu.classList.remove('visible');nameEntryOverlay.classList.remove('visible');characterCustomizerOverlay.classList.remove('visible');characterCustomizerOverlay.setAttribute('aria-hidden','true');introOverlay.parentElement.classList.remove('name-entry-active');introYugiStack.classList.remove('visible');introKaibaStack.classList.remove('visible');keys.clear();
  currentScene='room';{const safeSpawn=findRoomSpawn();player.x=safeSpawn.x;player.y=safeSpawn.y;}player.dir='down';player.moving=false;
  // Encerra apenas a música/voz da abertura; mantém a opção de áudio ligada.
  if(introAudioTimer){clearInterval(introAudioTimer);introAudioTimer=null;}stopYugiVoice();
